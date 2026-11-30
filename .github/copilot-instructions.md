@@ -84,13 +84,13 @@ lib/
 - **Normal** (défaut) : verbe en petit (japonais + romanji sur la même ligne, français en dessous) + phrase conjuguée en français en grand (sans « (poli) »/« (familier) ») + chips forme et registre coloré (poli bleu, familier orange, neutre masqué) → distracteurs pris d'abord dans la même famille de formes (`_formFamilies` : passé/négatif poli/familier, formes en -te, vouloir/potentiel/impératif)
 - **Difficile** : phrase conjuguée en français + chips forme/registre seulement → 4 verbes différents à la même forme
 - **Après réponse** : vert/rouge sur les choix, détail de chaque choix, feedback (scroll automatique) avec la bonne réponse (terminaison colorée par rapport à la forme dictionnaire, sauf en facile) et l'exemple (sauf en facile)
-- **TTS** : prononce la bonne réponse quand l'utilisateur répond juste
+- Pas de TTS dans le jeu de verbes
 - Pas de score persisté pour les verbes
 
 ## Module Lecture (reconnaissance visuelle)
 - **Objectif** : reconnaître d'un coup d'œil les kanji et mots vus partout au Japon (panneaux, gares, magasins, menus)
 - **Onglets** : Facile / Normal / Liste ; mot affiché en grand (`ReadingPrompt`) ; correction commune (`ReadingAnswer` : romanji, français, « Où on le voit », bouton écouter)
-- **Facile** : QCM, mot → 4 sens en français, distracteurs pris d'abord dans la même catégorie (sans doublon de sens) ; TTS si juste ; bouton « Suivant » fixé en bas ; ne met pas à jour le score
+- **Facile** : QCM, mot → 4 sens en français, distracteurs pris d'abord dans la même catégorie (sans doublon de sens) ; pas de lecture audio automatique ; bouton « Suivant » fixé en bas ; ne met pas à jour le score
 - **Normal** : de tête, mot seul → « Dévoiler » → Réussi / Raté ; sélection pondérée (même formule que les phrases, jamais deux fois le même mot d'affilée)
 - **Liste** : recherche (français, romanji, japonais), groupée par catégorie, `ScoreBox` + mot + romanji + sens + contexte + TTS
 - **Score** : même série -5 à +5 que les phrases, mis à jour uniquement en Normal, persisté sous `readingPerformance` (`PerformanceRepository.reading`) ; clé unique `"$japanese|$romanji"`

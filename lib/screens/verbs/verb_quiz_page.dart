@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../enums/quiz_mode.dart';
 import '../../models/verb.dart';
@@ -38,7 +37,6 @@ class _VerbQuizPageState extends State<VerbQuizPage>
   ];
 
   final Random _random = Random();
-  final FlutterTts _tts = FlutterTts();
   final ScrollController _scrollController = ScrollController();
 
   VerbDifficulty get _difficulty => widget.difficulty;
@@ -55,21 +53,13 @@ class _VerbQuizPageState extends State<VerbQuizPage>
   @override
   void initState() {
     super.initState();
-    _initTts();
     if (widget.verbs.isNotEmpty) _prepareQuestion();
   }
 
   @override
   void dispose() {
-    _tts.stop();
     _scrollController.dispose();
     super.dispose();
-  }
-
-  Future<void> _initTts() async {
-    await _tts.setLanguage('ja-JP');
-    await _tts.setSpeechRate(0.45);
-    await _tts.setPitch(1.0);
   }
 
   void _prepareQuestion() {
@@ -148,9 +138,6 @@ class _VerbQuizPageState extends State<VerbQuizPage>
   void _onChoiceTap(int index) {
     if (_answered) return;
     setState(() => _selectedIndex = index);
-    if (index == _correctIndex) {
-      _tts.speak(_choices[_correctIndex].japanese);
-    }
     // Fait apparaître le feedback, affiché sous les choix.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;

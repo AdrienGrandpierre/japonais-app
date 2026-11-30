@@ -87,7 +87,6 @@ class _ReadingChoicePageState extends State<ReadingChoicePage>
   void _onChoiceTap(int index) {
     if (_answered) return;
     setState(() => _selectedIndex = index);
-    if (index == _correctIndex) _tts.speak(_current!.japanese);
     // Fait apparaître la correction, affichée sous les choix.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;
