@@ -58,7 +58,8 @@ lib/
 - Structure : objet JSON avec l'id romanji du verbe comme clé (ex: `"taberu"`, `"iku"`)
 - Chaque verbe contient : `japanese` (forme dictionnaire), `romanji`, `french` (infinitif, ex: "Manger"), `forms` (objet)
 - Clés de forms : `past_polite`, `past_casual`, `negative_polite`, `negative_casual`, `want`, `progressive`, `permission`, `potential`, `imperative`, `try` (libellés FR via `VerbForm.label`)
-- Chaque form contient : `japanese`, `romanji`, `french` (phrase conjuguée, ex: "J'ai mangé (poli)"), `register` (optionnel, défaut: "neutre"), `example` (objet)
+- Chaque form contient : `japanese`, `romanji`, `ending`, `ending_romanji`, `french` (phrase conjuguée, ex: "J'ai mangé (poli)"), `register` (optionnel, défaut: "neutre"), `example` (objet)
+- `ending` / `ending_romanji` : terminaison qui donne la forme, présente telle quelle en fin de mot (ponctuation finale ignorée). Suffixe officiel (ました, ません, ない, たい, られる, ろ) ; pour les formes en た/て des verbes godan, inclut le changement phonétique (った, んだ, した, ってる…) ; potentiel/impératif godan : kana en -e (める, め) ; できる entier pour する
 - Chaque example contient : `japanese`, `romanji`, `french`
 
 ## Données (assets/reading.json)
@@ -83,7 +84,7 @@ lib/
 - **Facile** : affiche l'infinitif français (ex: "Venir") → trouver le verbe brut parmi 4 verbes ; la correction montre les formes courantes (`_commonForms` : passé poli, négatif poli, progressif, vouloir)
 - **Normal** (défaut) : verbe en petit (japonais + romanji sur la même ligne, français en dessous) + phrase conjuguée en français en grand (sans « (poli) »/« (familier) ») + chips forme et registre coloré (poli bleu, familier orange, neutre masqué) → distracteurs pris d'abord dans la même famille de formes (`_formFamilies` : passé/négatif poli/familier, formes en -te, vouloir/potentiel/impératif)
 - **Difficile** : phrase conjuguée en français + chips forme/registre seulement → 4 verbes différents à la même forme
-- **Après réponse** : vert/rouge sur les choix, détail de chaque choix, feedback (scroll automatique) avec la bonne réponse (terminaison colorée par rapport à la forme dictionnaire, sauf en facile) et l'exemple (sauf en facile)
+- **Après réponse** : vert/rouge sur les choix, détail de chaque choix, feedback (scroll automatique) avec la bonne réponse (sauf en facile : forme dictionnaire en rappel, terminaison `ending`/`ending_romanji` en gras couleur primaire dans le mot, ligne « Terminaison : 〜ました -mashita » ; la terminaison est aussi mise en gras sur chaque choix après réponse) et l'exemple (sauf en facile)
 - TTS uniquement à la demande (pas de lecture automatique) : bouton « Écouter » dans le feedback, à côté de la bonne réponse et de l'exemple (sauf en facile)
 - Pas de score persisté pour les verbes
 

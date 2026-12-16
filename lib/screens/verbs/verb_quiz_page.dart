@@ -152,7 +152,38 @@ class _VerbQuizPageState extends State<VerbQuizPage>
     detail: _difficulty == VerbDifficulty.hard
         ? '${verb.french} · ${form.label}'
         : form.label,
+    ending: form.ending,
+    endingRomanji: form.endingRomanji,
   );
+
+  /// Mot avec sa terminaison (donnée par verbs.json) en gras et couleur sombre.
+  /// Sans terminaison (ou introuvable), le mot est affiché tel quel.
+  TextSpan _withEnding(
+    String word,
+    String? ending,
+    TextStyle style,
+    ThemeData theme,
+  ) {
+    final start = ending == null || ending.isEmpty
+        ? -1
+        : word.toLowerCase().lastIndexOf(ending.toLowerCase());
+    if (start < 0) return TextSpan(text: word, style: style);
+    final end = start + ending!.length;
+    return TextSpan(
+      style: style,
+      children: [
+        TextSpan(text: word.substring(0, start)),
+        TextSpan(
+          text: word.substring(start, end),
+          style: TextStyle(
+            color: theme.colorScheme.primary,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        TextSpan(text: word.substring(end)),
+      ],
+    );
+  }
 
   void _onChoiceTap(int index) {
     if (_answered) return;
@@ -243,30 +274,56 @@ class _VerbQuizPageState extends State<VerbQuizPage>
   }
 
   Widget _buildCorrectAnswer(_VerbChoice choice, ThemeData theme) {
-    final word = choice.japanese;
-    final base = _currentVerb.japanese;
-    var stem = 0;
-    if (_difficulty != VerbDifficulty.easy) {
-      while (stem < word.length &&
-          stem < base.length &&
-          word[stem] == base[stem]) {
-        stem++;
-      }
-    } else {
-      stem = word.length;
-    }
-    return Text.rich(
-      TextSpan(
-        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        children: [
-          TextSpan(text: word.substring(0, stem)),
-          TextSpan(
-            text: word.substring(stem),
-            style: TextStyle(color: theme.colorScheme.primary),
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final ending = choice.ending;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Forme dictionnaire en rappel (formes conjuguées seulement).
+        if (ending != null)
+          Text(
+            '${_currentVerb.japanese}  ${_currentVerb.romanji}  →',
+            style: TextStyle(fontSize: 13, color: muted),
           ),
-          TextSpan(text: '  ${choice.romanji}'),
+        Text.rich(
+          _withEnding(
+            choice.japanese,
+            ending,
+            const TextStyle(fontSize: 24),
+            theme,
+          ),
+        ),
+        Text.rich(
+          _withEnding(
+            choice.romanji,
+            choice.endingRomanji,
+            TextStyle(fontSize: 16, color: muted),
+            theme,
+          ),
+        ),
+        if (ending != null && ending.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text.rich(
+            TextSpan(
+              style: const TextStyle(fontSize: 14),
+              children: [
+                const TextSpan(text: 'Terminaison : '),
+                TextSpan(
+                  text: '〜$ending',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                TextSpan(
+                  text: '  -${choice.endingRomanji}',
+                  style: TextStyle(color: muted),
+                ),
+              ],
+            ),
+          ),
         ],
-      ),
+      ],
     );
   }
 
@@ -359,13 +416,25 @@ class _VerbQuizPageState extends State<VerbQuizPage>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(choice.japanese, style: const TextStyle(fontSize: 20)),
+                    // Terminaison mise en valeur seulement après la réponse.
+                    Text.rich(
+                      _withEnding(
+                        choice.japanese,
+                        _answered ? choice.ending : null,
+                        const TextStyle(fontSize: 20),
+                        theme,
+                      ),
+                    ),
                     const SizedBox(width: 12),
-                    Text(
-                      choice.romanji,
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: theme.colorScheme.onSurfaceVariant,
+                    Text.rich(
+                      _withEnding(
+                        choice.romanji,
+                        _answered ? choice.endingRomanji : null,
+                        TextStyle(
+                          fontSize: 16,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        theme,
                       ),
                     ),
                   ],
@@ -585,9 +654,15 @@ class _VerbChoice {
     required this.japanese,
     required this.romanji,
     required this.detail,
+    this.ending,
+    this.endingRomanji,
   });
 
   final String japanese;
   final String romanji;
   final String detail;
+
+  /// Terminaison de la forme (formes conjuguées seulement, null en facile).
+  final String? ending;
+  final String? endingRomanji;
 }

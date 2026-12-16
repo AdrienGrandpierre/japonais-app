@@ -39,6 +39,10 @@ class VerbForm {
   final String register;
   final VerbFormExample example;
 
+  /// Terminaison qui donne la forme (ex : ました / mashita), en fin de mot.
+  final String ending;
+  final String endingRomanji;
+
   const VerbForm({
     required this.key,
     required this.japanese,
@@ -46,6 +50,8 @@ class VerbForm {
     required this.french,
     required this.register,
     required this.example,
+    this.ending = '',
+    this.endingRomanji = '',
   });
 
   String get label => _labels[key] ?? key;
@@ -57,6 +63,8 @@ class VerbForm {
       romanji: json['romanji'] as String,
       french: json['french'] as String,
       register: json['register'] as String? ?? 'neutre',
+      ending: json['ending'] as String? ?? '',
+      endingRomanji: json['ending_romanji'] as String? ?? '',
       example: VerbFormExample.fromJson(
         json['example'] as Map<String, dynamic>,
       ),
