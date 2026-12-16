@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../models/reading_word.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/reading_word_views.dart';
+import '../../widgets/ui_kit.dart';
 
 /// Normal : « de tête », le mot en grand → Dévoiler → Réussi / Raté.
 /// Seul mode qui met à jour le score.
@@ -92,8 +94,9 @@ class _ReadingRecallPageState extends State<ReadingRecallPage>
     }
 
     return SafeArea(
+      top: false,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -111,43 +114,26 @@ class _ReadingRecallPageState extends State<ReadingRecallPage>
                         onSpeak: () => _tts.speak(current.japanese),
                       )
                     else
-                      Text(
+                      const Text(
                         'Que veut dire ce mot ? Comment se lit-il ?',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                        style: TextStyle(fontSize: 15, color: AppColors.muted),
                       ),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: _answerVisible
-                  ? null
-                  : () => setState(() => _answerVisible = true),
-              child: const Text('Dévoiler'),
-            ),
-            const SizedBox(height: 12),
             if (_answerVisible)
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => _recordAnswer(false),
-                      child: const Text('Raté'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => _recordAnswer(true),
-                      child: const Text('Réussi'),
-                    ),
-                  ),
-                ],
+              ResultButtons(
+                onFail: () => _recordAnswer(false),
+                onSuccess: () => _recordAnswer(true),
+              )
+            else
+              PrimaryButton(
+                label: 'Dévoiler',
+                icon: Icons.visibility_outlined,
+                onPressed: () => setState(() => _answerVisible = true),
               ),
           ],
         ),

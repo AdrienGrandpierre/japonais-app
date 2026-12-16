@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../models/reading_word.dart';
-import '../../widgets/score_box.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/reading_word_views.dart';
+import '../../widgets/ui_kit.dart';
 
 /// Liste : lexique groupé par catégorie avec le score de chaque mot.
 class ReadingListPage extends StatefulWidget {
@@ -47,52 +49,80 @@ class _ReadingListPageState extends State<ReadingListPage>
     await _tts.setPitch(1.0);
   }
 
-  Widget _buildWordCard(ReadingWord word, ThemeData theme) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
+  Widget _buildWordCard(ReadingWord word) {
+    final (icon, color) = readingCategoryStyle(word.category);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: SoftCard(
+        radius: 18,
+        padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ScoreBox(score: widget.performance[word.key] ?? 0),
-            const SizedBox(width: 16),
+            Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(icon, color: color, size: 28),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 10,
+                    children: [
+                      Text(
+                        word.japanese,
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.navy,
+                        ),
+                      ),
+                      Text(
+                        word.romanji,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
                   Text(
-                    word.japanese,
+                    word.french,
                     style: const TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.navy,
                     ),
                   ),
-                  Text(
-                    word.romanji,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(word.french, style: const TextStyle(fontSize: 17)),
                   if (word.context.isNotEmpty) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text(
                       word.context,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: theme.colorScheme.onSurfaceVariant,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.muted,
                       ),
                     ),
                   ],
                 ],
               ),
             ),
-            IconButton(
-              tooltip: 'Écouter',
-              icon: const Icon(Icons.volume_up),
-              onPressed: () => _tts.speak(word.japanese),
+            const SizedBox(width: 8),
+            Column(
+              children: [
+                SpeakButton(onPressed: () => _tts.speak(word.japanese)),
+                const SizedBox(height: 8),
+                ScoreRing(score: widget.performance[word.key] ?? 0, size: 36),
+              ],
             ),
           ],
         ),
@@ -103,7 +133,6 @@ class _ReadingListPageState extends State<ReadingListPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final theme = Theme.of(context);
     final query = _searchQuery.toLowerCase().trim();
     final filtered = query.isEmpty
         ? widget.words
@@ -123,29 +152,10 @@ class _ReadingListPageState extends State<ReadingListPage>
       top: false,
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: TextField(
-              controller: _searchController,
-              onChanged: (value) => setState(() => _searchQuery = value),
-              decoration: InputDecoration(
-                hintText: 'Rechercher un mot...',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _searchQuery = '');
-                        },
-                      )
-                    : null,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                contentPadding: const EdgeInsets.symmetric(vertical: 10),
-              ),
-            ),
+          SearchField(
+            controller: _searchController,
+            hint: 'Rechercher un mot...',
+            onChanged: (value) => setState(() => _searchQuery = value),
           ),
           Expanded(
             child: grouped.isEmpty
@@ -156,23 +166,15 @@ class _ReadingListPageState extends State<ReadingListPage>
                     ),
                   )
                 : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                     children: [
                       for (final entry in grouped.entries) ...[
                         Padding(
-                          padding: const EdgeInsets.only(top: 8, bottom: 8),
-                          child: Text(
-                            entry.key,
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
+                          padding: const EdgeInsets.only(top: 4, bottom: 10),
+                          child: CategoryTitle(entry.key),
                         ),
-                        for (final word in entry.value)
-                          _buildWordCard(word, theme),
-                        const SizedBox(height: 12),
+                        for (final word in entry.value) _buildWordCard(word),
+                        const SizedBox(height: 10),
                       ],
                     ],
                   ),

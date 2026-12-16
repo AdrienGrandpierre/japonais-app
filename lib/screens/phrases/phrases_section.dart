@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/phrase.dart';
+import '../../widgets/ui_kit.dart';
 import 'phrase_list_page.dart';
 import 'phrase_quiz_page.dart';
 
@@ -12,6 +13,7 @@ class PhrasesSection extends StatefulWidget {
     required this.onResult,
     required this.onReset,
     required this.revisionRequest,
+    required this.onBack,
   });
 
   final List<Phrase> phrases;
@@ -19,6 +21,7 @@ class PhrasesSection extends StatefulWidget {
   final void Function(String key, bool correct) onResult;
   final VoidCallback onReset;
   final int revisionRequest;
+  final VoidCallback onBack;
 
   @override
   State<PhrasesSection> createState() => _PhrasesSectionState();
@@ -55,35 +58,39 @@ class _PhrasesSectionState extends State<PhrasesSection>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Phrases'),
-        actions: [
-          IconButton(
-            tooltip: 'Réinitialiser les scores',
-            icon: const Icon(Icons.refresh),
-            onPressed: _reset,
-          ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: const [
-            Tab(text: 'Quiz'),
-            Tab(text: 'Liste'),
-          ],
-        ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
+      body: Column(
         children: [
-          PhraseQuizPage(
-            phrases: widget.phrases,
-            performance: widget.performance,
-            onResult: widget.onResult,
-            revisionRequest: widget.revisionRequest,
+          SectionHeader(
+            title: 'Phrases',
+            onBack: widget.onBack,
+            actions: [
+              IconButton(
+                tooltip: 'Réinitialiser les scores',
+                icon: const Icon(Icons.refresh),
+                onPressed: _reset,
+              ),
+            ],
           ),
-          PhraseListPage(
-            phrases: widget.phrases,
-            performance: widget.performance,
+          PillTabBar(
+            controller: _tabController,
+            labels: const ['Quiz', 'Liste'],
+          ),
+          Expanded(
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                PhraseQuizPage(
+                  phrases: widget.phrases,
+                  performance: widget.performance,
+                  onResult: widget.onResult,
+                  revisionRequest: widget.revisionRequest,
+                ),
+                PhraseListPage(
+                  phrases: widget.phrases,
+                  performance: widget.performance,
+                ),
+              ],
+            ),
           ),
         ],
       ),

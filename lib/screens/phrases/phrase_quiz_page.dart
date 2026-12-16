@@ -5,6 +5,9 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../enums/quiz_mode.dart';
 import '../../models/phrase.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/phrase_card.dart';
+import '../../widgets/ui_kit.dart';
 
 class PhraseQuizPage extends StatefulWidget {
   const PhraseQuizPage({
@@ -28,6 +31,12 @@ class PhraseQuizPage extends StatefulWidget {
 
 class _PhraseQuizPageState extends State<PhraseQuizPage>
     with AutomaticKeepAliveClientMixin {
+  static const _modes = [
+    QuizMode.frenchToJapanese,
+    QuizMode.japaneseToFrench,
+    QuizMode.mix,
+  ];
+
   final Random _random = Random();
   final FlutterTts _tts = FlutterTts();
   final ScrollController _scrollController = ScrollController();
@@ -110,59 +119,183 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
     _pickNewQuestion();
   }
 
-  Widget _buildSpeakButton(String text) {
-    return IconButton(
-      tooltip: 'Écouter',
-      visualDensity: VisualDensity.compact,
-      onPressed: () => _tts.speak(text),
-      icon: const Icon(Icons.volume_up),
+  String _modeLabel(QuizMode mode) => switch (mode) {
+    QuizMode.frenchToJapanese => 'FR → JP',
+    QuizMode.japaneseToFrench => 'JP → FR',
+    QuizMode.mix => 'Mixte',
+  };
+
+  void _speak() => _tts.speak(_currentPhrase.japanese);
+
+  /// Question en grand, avant de dévoiler la réponse.
+  Widget _buildPrompt() {
+    final phrase = _currentPhrase;
+    return PromptCard(
+      minHeight: 190,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            _isFrenchPrompt
+                ? 'Comment dit-on en japonais ?'
+                : 'Que veut dire cette phrase ?',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 14, color: AppColors.navy),
+          ),
+          const SizedBox(height: 14),
+          if (_isFrenchPrompt)
+            Text(
+              phrase.french,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
+                color: AppColors.primary,
+                height: 1.25,
+              ),
+            )
+          else ...[
+            Text(
+              phrase.japanese,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+                color: AppColors.navy,
+                height: 1.3,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              phrase.romanji,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, color: AppColors.muted),
+            ),
+            const SizedBox(height: 12),
+            SpeakButton(onPressed: _speak, size: 44),
+          ],
+        ],
+      ),
     );
   }
 
-  /// Texte avec, s'il est en japonais, l'icône d'écoute à sa droite.
-  Widget _buildSpeakableText(String text, TextStyle style, bool japanese) {
-    final label = Text(text, style: style);
-    if (!japanese) return label;
-    return Row(
-      children: [
-        Expanded(child: label),
-        _buildSpeakButton(_currentPhrase.japanese),
-      ],
+  /// Rappel compact de la question, une fois la réponse dévoilée.
+  Widget _buildQuestionRecap() {
+    final phrase = _currentPhrase;
+    return SoftCard(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _isFrenchPrompt ? 'Français' : 'Japonais',
+            style: const TextStyle(fontSize: 13, color: AppColors.muted),
+          ),
+          const SizedBox(height: 2),
+          if (_isFrenchPrompt)
+            Text(
+              phrase.french,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: AppColors.navy,
+              ),
+            )
+          else
+            Text(
+              '${phrase.japanese}  ${phrase.romanji}',
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: AppColors.navy,
+              ),
+            ),
+        ],
+      ),
     );
   }
 
-  String get _promptLabel {
-    if (_mode == QuizMode.frenchToJapanese) {
-      return 'Français';
-    }
-    if (_mode == QuizMode.japaneseToFrench) {
-      return 'Japonais / Romanji';
-    }
-    return _isFrenchPrompt ? 'Français' : 'Japonais / Romanji';
-  }
-
-  String get _promptText {
-    if (_mode == QuizMode.frenchToJapanese ||
-        (_mode == QuizMode.mix && _isFrenchPrompt)) {
-      return _currentPhrase.french;
-    }
-    return '${_currentPhrase.romanji}\n${_currentPhrase.japanese}';
-  }
-
-  String get _answerText {
-    if (_mode == QuizMode.frenchToJapanese ||
-        (_mode == QuizMode.mix && _isFrenchPrompt)) {
-      return '${_currentPhrase.romanji}\n${_currentPhrase.japanese}';
-    }
-    return _currentPhrase.french;
-  }
-
-  String get _answerLabel {
-    if (_mode == QuizMode.frenchToJapanese ||
-        (_mode == QuizMode.mix && _isFrenchPrompt)) {
-      return 'Romanji + Japonais';
-    }
-    return 'Traduction française';
+  Widget _buildAnswer() {
+    final phrase = _currentPhrase;
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFDF3F6), Colors.white],
+          stops: [0, 0.45],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.softShadow,
+      ),
+      padding: const EdgeInsets.fromLTRB(18, 18, 14, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _isFrenchPrompt
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            phrase.japanese,
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.navy,
+                              height: 1.3,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            phrase.romanji,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: AppColors.navy,
+                            ),
+                          ),
+                        ],
+                      )
+                    : Text(
+                        phrase.french,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primary,
+                        ),
+                      ),
+              ),
+              if (_isFrenchPrompt) ...[
+                const SizedBox(width: 8),
+                SpeakButton(onPressed: _speak),
+              ],
+            ],
+          ),
+          if (phrase.context.isNotEmpty) ...[
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 14),
+              child: Divider(),
+            ),
+            InfoBlock(
+              icon: Icons.assignment_outlined,
+              title: 'Contexte',
+              text: phrase.context,
+            ),
+          ],
+          if (phrase.dialog.isNotEmpty) ...[
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 14),
+              child: Divider(),
+            ),
+            PhraseDialogView(lines: phrase.dialog, onSpeak: _tts.speak),
+          ],
+        ],
+      ),
+    );
   }
 
   @override
@@ -172,184 +305,54 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
       return const Center(child: Text('Aucune phrase disponible.'));
     }
     return SafeArea(
+      top: false,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'Mode de quiz',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            ModeSelector<QuizMode>(
+              values: _modes,
+              selected: _mode,
+              labelOf: _modeLabel,
+              onChanged: _changeMode,
             ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: [
-                ChoiceChip(
-                  label: const Text('Français → Japonais'),
-                  selected: _mode == QuizMode.frenchToJapanese,
-                  onSelected: (_) => _changeMode(QuizMode.frenchToJapanese),
-                ),
-                ChoiceChip(
-                  label: const Text('Japonais → Français'),
-                  selected: _mode == QuizMode.japaneseToFrench,
-                  onSelected: (_) => _changeMode(QuizMode.japaneseToFrench),
-                ),
-                ChoiceChip(
-                  label: const Text('Mixte'),
-                  selected: _mode == QuizMode.mix,
-                  onSelected: (_) => _changeMode(QuizMode.mix),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             Expanded(
               child: SingleChildScrollView(
                 controller: _scrollController,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Card(
-                      elevation: 2,
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  child: _answerVisible
+                      ? Column(
+                          key: const ValueKey('answer'),
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
-                              _promptLabel,
-                              style: Theme.of(context).textTheme.labelLarge,
-                            ),
+                            _buildQuestionRecap(),
                             const SizedBox(height: 12),
-                            _buildSpeakableText(
-                              _promptText,
-                              const TextStyle(fontSize: 22, height: 1.35),
-                              _mode == QuizMode.japaneseToFrench ||
-                                  (_mode == QuizMode.mix && !_isFrenchPrompt),
-                            ),
+                            _buildAnswer(),
                           ],
+                        )
+                      : KeyedSubtree(
+                          key: ValueKey(_currentPhrase),
+                          child: _buildPrompt(),
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    if (_answerVisible)
-                      Card(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.secondary.withValues(alpha: 0.12),
-                        elevation: 1,
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                _answerLabel,
-                                style: Theme.of(context).textTheme.labelLarge,
-                              ),
-                              const SizedBox(height: 12),
-                              _buildSpeakableText(
-                                _answerText,
-                                const TextStyle(fontSize: 20, height: 1.35),
-                                _mode == QuizMode.frenchToJapanese ||
-                                    (_mode == QuizMode.mix && _isFrenchPrompt),
-                              ),
-                              if (_currentPhrase.context.isNotEmpty) ...[
-                                const SizedBox(height: 16),
-                                Text(
-                                  'Contexte',
-                                  style: Theme.of(context).textTheme.labelLarge,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  _currentPhrase.context,
-                                  style: const TextStyle(fontSize: 16),
-                                ),
-                              ],
-                              if (_currentPhrase.dialog.isNotEmpty) ...[
-                                const SizedBox(height: 16),
-                                Text(
-                                  'Dialogue',
-                                  style: Theme.of(context).textTheme.labelLarge,
-                                ),
-                                const SizedBox(height: 8),
-                                ..._currentPhrase.dialog.map(
-                                  (line) => Padding(
-                                    padding: const EdgeInsets.only(bottom: 8),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: Text(
-                                                line.japanese,
-                                                style: const TextStyle(
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-                                            _buildSpeakButton(line.japanese),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          line.romanji,
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w500,
-                                            color: Theme.of(
-                                              context,
-                                            ).colorScheme.primary,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          line.french,
-                                          style: const TextStyle(fontSize: 16),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
                 ),
               ),
             ),
             const SizedBox(height: 12),
-            ElevatedButton(
-              onPressed: _answerVisible
-                  ? null
-                  : () => setState(() => _answerVisible = true),
-              child: const Text('Dévoiler'),
-            ),
-            const SizedBox(height: 12),
-            if (_answerVisible) ...[
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => _recordAnswerResult(false),
-                      child: const Text('Raté'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => _recordAnswerResult(true),
-                      child: const Text('Réussi'),
-                    ),
-                  ),
-                ],
+            if (_answerVisible)
+              ResultButtons(
+                onFail: () => _recordAnswerResult(false),
+                onSuccess: () => _recordAnswerResult(true),
+              )
+            else
+              PrimaryButton(
+                label: 'Dévoiler',
+                icon: Icons.visibility_outlined,
+                onPressed: () => setState(() => _answerVisible = true),
               ),
-            ],
           ],
         ),
       ),

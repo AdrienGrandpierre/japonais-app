@@ -1,18 +1,25 @@
 import 'package:flutter/material.dart';
 
 import '../models/phrase.dart';
-import 'score_box.dart';
+import '../theme/app_theme.dart';
+import 'ui_kit.dart';
 
+/// Ligne de la liste des phrases : score, phrase, écoute ; le chevron
+/// déplie le contexte et le dialogue.
 class PhraseCard extends StatefulWidget {
   const PhraseCard({
     super.key,
     required this.phrase,
     required this.onPlay,
+    this.onSpeak,
     this.score = 0,
   });
 
   final Phrase phrase;
   final VoidCallback onPlay;
+
+  /// Lecture d'une ligne de dialogue.
+  final ValueChanged<String>? onSpeak;
   final int score;
 
   @override
@@ -22,147 +29,191 @@ class PhraseCard extends StatefulWidget {
 class _PhraseCardState extends State<PhraseCard> {
   bool _expanded = false;
 
+  bool get _hasDetails =>
+      widget.phrase.context.isNotEmpty || widget.phrase.dialog.isNotEmpty;
+
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap:
-            widget.phrase.context.isNotEmpty || widget.phrase.dialog.isNotEmpty
+    final phrase = widget.phrase;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: SoftCard(
+        radius: 18,
+        padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+        onTap: _hasDetails
             ? () => setState(() => _expanded = !_expanded)
             : null,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ScoreBox(score: widget.score),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.phrase.japanese,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                ScoreRing(score: widget.score),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        phrase.japanese,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.navy,
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          widget.phrase.romanji,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            color: Colors.grey,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          widget.phrase.french,
-                          style: const TextStyle(fontSize: 18),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.primary.withValues(alpha: 0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: IconButton(
-                        onPressed: widget.onPlay,
-                        icon: const Icon(Icons.volume_up),
-                        splashRadius: 28,
                       ),
-                    ),
-                  ),
-                ],
-              ),
-              if (widget.phrase.context.isNotEmpty ||
-                  widget.phrase.dialog.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                AnimatedSize(
-                  duration: const Duration(milliseconds: 200),
-                  alignment: Alignment.topCenter,
-                  child: !_expanded
-                      ? const Text('...', style: TextStyle(color: Colors.grey))
-                      : Container(
-                          decoration: BoxDecoration(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.secondary.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          padding: const EdgeInsets.all(12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (widget.phrase.context.isNotEmpty) ...[
-                                Text(
-                                  widget.phrase.context,
-                                  style: const TextStyle(fontSize: 16),
-                                ),
-                                if (widget.phrase.dialog.isNotEmpty)
-                                  const SizedBox(height: 12),
-                              ],
-                              if (widget.phrase.dialog.isNotEmpty) ...[
-                                Text(
-                                  'Dialogue',
-                                  style: Theme.of(context).textTheme.labelLarge,
-                                ),
-                                const SizedBox(height: 8),
-                                ...widget.phrase.dialog.map(
-                                  (line) => Padding(
-                                    padding: const EdgeInsets.only(bottom: 8),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        Text(
-                                          line.japanese,
-                                          style: const TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          line.romanji,
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            color: Colors.grey,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          line.french,
-                                          style: const TextStyle(fontSize: 16),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
+                      Text(
+                        phrase.romanji,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.muted,
                         ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        phrase.french,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.navy,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                SpeakButton(onPressed: widget.onPlay),
+                SizedBox(
+                  width: 36,
+                  child: _hasDetails
+                      ? AnimatedRotation(
+                          turns: _expanded ? 0.25 : 0,
+                          duration: const Duration(milliseconds: 200),
+                          child: const Icon(
+                            Icons.chevron_right,
+                            color: AppColors.navy,
+                          ),
+                        )
+                      : null,
                 ),
               ],
-            ],
-          ),
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              alignment: Alignment.topCenter,
+              child: !_expanded
+                  ? const SizedBox(width: double.infinity)
+                  : Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 12, 10, 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Divider(),
+                          const SizedBox(height: 12),
+                          if (phrase.context.isNotEmpty)
+                            InfoBlock(
+                              icon: Icons.assignment_outlined,
+                              title: 'Contexte',
+                              text: phrase.context,
+                            ),
+                          if (phrase.context.isNotEmpty &&
+                              phrase.dialog.isNotEmpty)
+                            const SizedBox(height: 14),
+                          if (phrase.dialog.isNotEmpty)
+                            PhraseDialogView(
+                              lines: phrase.dialog,
+                              onSpeak: widget.onSpeak,
+                            ),
+                        ],
+                      ),
+                    ),
+            ),
+          ],
         ),
       ),
+    );
+  }
+}
+
+/// Dialogue d'exemple : chaque ligne en japonais, romanji et français.
+class PhraseDialogView extends StatelessWidget {
+  const PhraseDialogView({super.key, required this.lines, this.onSpeak});
+
+  final List<PhraseDialogLine> lines;
+  final ValueChanged<String>? onSpeak;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Row(
+          children: [
+            Icon(Icons.forum_outlined, size: 20, color: AppColors.navy),
+            SizedBox(width: 10),
+            Text(
+              'Dialogue',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.navy,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        for (final (i, line) in lines.indexed)
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+            decoration: BoxDecoration(
+              color: i.isEven ? AppColors.primarySoft : AppColors.sakuraSoft,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        line.japanese,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.navy,
+                        ),
+                      ),
+                      Text(
+                        line.romanji,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      Text(
+                        line.french,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: AppColors.navy,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (onSpeak != null)
+                  IconButton(
+                    tooltip: 'Écouter',
+                    visualDensity: VisualDensity.compact,
+                    color: AppColors.primary,
+                    icon: const Icon(Icons.volume_up_rounded),
+                    onPressed: () => onSpeak!(line.japanese),
+                  ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

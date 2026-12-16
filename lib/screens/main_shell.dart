@@ -8,6 +8,7 @@ import '../data/reading_repository.dart';
 import '../enums/app_section.dart';
 import '../models/phrase.dart';
 import '../models/reading_word.dart';
+import '../theme/app_theme.dart';
 import 'home_page.dart';
 import 'phrases/phrases_section.dart';
 import 'reading/reading_section.dart';
@@ -93,6 +94,8 @@ class _MainShellState extends State<MainShell> {
     });
   }
 
+  void _goHome() => setState(() => _section = AppSection.home);
+
   Widget _buildSection(AppSection section) => switch (section) {
     AppSection.home => HomePage(
       phrases: _phrases,
@@ -117,8 +120,9 @@ class _MainShellState extends State<MainShell> {
         _phrases.map((p) => p.key),
       ),
       revisionRequest: _revisionRequest,
+      onBack: _goHome,
     ),
-    AppSection.verbs => const VerbsSection(),
+    AppSection.verbs => VerbsSection(onBack: _goHome),
     AppSection.reading => ReadingSection(
       words: _readingWords,
       performance: _readingPerformance,
@@ -133,6 +137,7 @@ class _MainShellState extends State<MainShell> {
         _readingPerformance,
         _readingWords.map((w) => w.key),
       ),
+      onBack: _goHome,
     ),
   };
 
@@ -146,25 +151,40 @@ class _MainShellState extends State<MainShell> {
     return PopScope(
       canPop: _section == AppSection.home,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _section = AppSection.home);
+        if (!didPop) _goHome();
       },
       child: Scaffold(
         body: IndexedStack(
           index: _section.index,
           children: [for (final s in AppSection.values) _buildSection(s)],
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _section.index,
-          onDestinationSelected: (i) =>
-              setState(() => _section = AppSection.values[i]),
-          destinations: [
-            for (final s in AppSection.values)
-              NavigationDestination(
-                icon: Icon(s.icon),
-                selectedIcon: Icon(s.selectedIcon),
-                label: s.label,
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.1),
+                blurRadius: 16,
+                offset: const Offset(0, -2),
               ),
-          ],
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            child: NavigationBar(
+              selectedIndex: _section.index,
+              onDestinationSelected: (i) =>
+                  setState(() => _section = AppSection.values[i]),
+              destinations: [
+                for (final s in AppSection.values)
+                  NavigationDestination(
+                    icon: Icon(s.icon),
+                    selectedIcon: Icon(s.selectedIcon),
+                    label: s.label,
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

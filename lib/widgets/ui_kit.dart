@@ -1,0 +1,822 @@
+import 'package:flutter/material.dart';
+
+import '../theme/app_theme.dart';
+import 'decorations.dart';
+
+/// Composants visuels partagés par tous les modules.
+
+/// En-tête d'un module : retour, titre, actions, branche de sakura à droite.
+class SectionHeader extends StatelessWidget {
+  const SectionHeader({
+    super.key,
+    required this.title,
+    this.onBack,
+    this.actions = const [],
+  });
+
+  final String title;
+  final VoidCallback? onBack;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      bottom: false,
+      child: SizedBox(
+        height: 64,
+        child: Stack(
+          children: [
+            const Positioned(
+              right: -6,
+              top: 0,
+              child: SakuraBranch(width: 170, height: 62),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                children: [
+                  if (onBack != null)
+                    IconButton(
+                      tooltip: 'Accueil',
+                      icon: const Icon(Icons.arrow_back),
+                      onPressed: onBack,
+                    )
+                  else
+                    const SizedBox(width: 8),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.navy,
+                    ),
+                  ),
+                  const Spacer(),
+                  // Fond blanc translucide : reste lisible devant la branche.
+                  for (final action in actions)
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        shape: BoxShape.circle,
+                      ),
+                      child: action,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Onglets en « pilule » : blanc, onglet actif en dégradé bleu.
+class PillTabBar extends StatelessWidget {
+  const PillTabBar({super.key, required this.labels, this.controller});
+
+  final List<String> labels;
+  final TabController? controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: TabBar(
+        controller: controller,
+        tabs: [for (final label in labels) Tab(text: label, height: 34)],
+        indicator: BoxDecoration(
+          gradient: AppColors.primaryGradient,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withValues(alpha: 0.3),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: Colors.transparent,
+        labelColor: Colors.white,
+        unselectedLabelColor: AppColors.navy,
+        labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+        unselectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.w500,
+          fontSize: 14,
+        ),
+        splashBorderRadius: BorderRadius.circular(20),
+      ),
+    );
+  }
+}
+
+/// Carte blanche arrondie à ombre douce.
+class SoftCard extends StatelessWidget {
+  const SoftCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.color = Colors.white,
+    this.gradient,
+    this.borderColor = AppColors.border,
+    this.radius = 20,
+    this.onTap,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final Color color;
+  final Gradient? gradient;
+  final Color borderColor;
+  final double radius;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = BorderRadius.circular(radius);
+    return Container(
+      decoration: BoxDecoration(
+        color: gradient == null ? color : null,
+        gradient: gradient,
+        borderRadius: shape,
+        border: Border.all(color: borderColor),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: shape,
+          onTap: onTap,
+          child: Padding(padding: padding, child: child),
+        ),
+      ),
+    );
+  }
+}
+
+/// Grand bouton principal en dégradé bleu (Dévoiler, Suivant…).
+class PrimaryButton extends StatelessWidget {
+  const PrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    final shape = BorderRadius.circular(28);
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 200),
+      opacity: enabled ? 1 : 0.45,
+      child: Container(
+        height: 54,
+        decoration: BoxDecoration(
+          gradient: AppColors.primaryGradient,
+          borderRadius: shape,
+          boxShadow: enabled
+              ? [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.35),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: shape,
+            onTap: onPressed,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, color: Colors.white, size: 22),
+                  const SizedBox(width: 10),
+                ],
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Boutons Raté (rouge) / Réussi (vert).
+class ResultButtons extends StatelessWidget {
+  const ResultButtons({
+    super.key,
+    required this.onFail,
+    required this.onSuccess,
+  });
+
+  final VoidCallback onFail;
+  final VoidCallback onSuccess;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _ResultButton(
+            label: 'Raté',
+            icon: Icons.close_rounded,
+            color: AppColors.error,
+            background: AppColors.errorSoft,
+            onTap: onFail,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _ResultButton(
+            label: 'Réussi',
+            icon: Icons.check_rounded,
+            color: AppColors.success,
+            background: AppColors.successSoft,
+            onTap: onSuccess,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ResultButton extends StatelessWidget {
+  const _ResultButton({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.background,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final Color color;
+  final Color background;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = BorderRadius.circular(28);
+    return Material(
+      color: background,
+      shape: RoundedRectangleBorder(
+        borderRadius: shape,
+        side: BorderSide(color: color.withValues(alpha: 0.35)),
+      ),
+      child: InkWell(
+        borderRadius: shape,
+        onTap: onTap,
+        child: SizedBox(
+          height: 54,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: color, size: 26),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bouton rond « Écouter ».
+class SpeakButton extends StatelessWidget {
+  const SpeakButton({super.key, required this.onPressed, this.size = 40});
+
+  final VoidCallback onPressed;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: size,
+      child: IconButton(
+        tooltip: 'Écouter',
+        padding: EdgeInsets.zero,
+        style: IconButton.styleFrom(
+          backgroundColor: AppColors.primarySoft,
+          foregroundColor: AppColors.primary,
+        ),
+        iconSize: size * 0.5,
+        onPressed: onPressed,
+        icon: const Icon(Icons.volume_up_rounded),
+      ),
+    );
+  }
+}
+
+/// Score (-5 à +5) en anneau : pourcentage de la série de réussites,
+/// rouge avec « ! » quand l'élément est à revoir (score négatif).
+class ScoreRing extends StatelessWidget {
+  const ScoreRing({super.key, required this.score, this.size = 46});
+
+  final int score;
+  final double size;
+
+  Color get _color => switch (score) {
+    >= 4 => AppColors.success,
+    >= 2 => const Color(0xFFEBA937),
+    1 => AppColors.orange,
+    0 => const Color(0xFFB4BFCD),
+    _ => AppColors.error,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final value = score.abs() / 5;
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          CircularProgressIndicator(
+            value: value,
+            strokeWidth: size * 0.09,
+            strokeCap: StrokeCap.round,
+            backgroundColor: const Color(0xFFE8EEF5),
+            color: _color,
+          ),
+          Center(
+            child: score < 0
+                ? Icon(Icons.priority_high, color: _color, size: size * 0.4)
+                : Text(
+                    '${score * 20}%',
+                    style: TextStyle(
+                      fontSize: size * 0.24,
+                      fontWeight: FontWeight.w800,
+                      color: score == 0 ? AppColors.muted : _color,
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+enum ChoiceState { neutral, correct, wrong, dimmed }
+
+/// Carte de réponse d'un QCM, colorée après la réponse.
+class ChoiceCard extends StatelessWidget {
+  const ChoiceCard({
+    super.key,
+    required this.state,
+    required this.onTap,
+    required this.child,
+  });
+
+  final ChoiceState state;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final (background, border) = switch (state) {
+      ChoiceState.correct => (AppColors.successSoft, AppColors.success),
+      ChoiceState.wrong => (AppColors.errorSoft, AppColors.error),
+      _ => (Colors.white, AppColors.border),
+    };
+    final shape = BorderRadius.circular(18);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: shape,
+          border: Border.all(
+            color: border,
+            width: state == ChoiceState.neutral || state == ChoiceState.dimmed
+                ? 1
+                : 1.8,
+          ),
+          boxShadow: AppColors.softShadow,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: shape,
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                children: [
+                  const SizedBox(width: 30),
+                  Expanded(child: child),
+                  SizedBox(
+                    width: 30,
+                    child: switch (state) {
+                      ChoiceState.correct => const _StatusDot(
+                        icon: Icons.check_rounded,
+                        color: AppColors.success,
+                      ),
+                      ChoiceState.wrong => const _StatusDot(
+                        icon: Icons.close_rounded,
+                        color: AppColors.error,
+                      ),
+                      _ => null,
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusDot extends StatelessWidget {
+  const _StatusDot({required this.icon, required this.color});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 26,
+      height: 26,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      child: Icon(icon, color: Colors.white, size: 18),
+    );
+  }
+}
+
+enum PromptTint { sakura, sky }
+
+/// Carte de question décorée : sakura en haut à gauche, vagues en bas à droite.
+class PromptCard extends StatelessWidget {
+  const PromptCard({
+    super.key,
+    required this.child,
+    this.tint = PromptTint.sakura,
+    this.minHeight = 150,
+    this.extraDecoration,
+  });
+
+  final Widget child;
+  final PromptTint tint;
+  final double minHeight;
+
+  /// Décor supplémentaire en bas à droite (ex. torii).
+  final Widget? extraDecoration;
+
+  @override
+  Widget build(BuildContext context) {
+    final (top, bottom) = switch (tint) {
+      PromptTint.sakura => (const Color(0xFFFDF1F4), const Color(0xFFF2F6FD)),
+      PromptTint.sky => (const Color(0xFFF7FAFE), const Color(0xFFE2EEFB)),
+    };
+    return Container(
+      constraints: BoxConstraints(minHeight: minHeight),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [top, bottom],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: FadedCorner(
+                child: Opacity(
+                  opacity: 0.45,
+                  child: SeigaihaPattern(
+                    width: 170,
+                    height: 60,
+                    fill: bottom,
+                    radius: 13,
+                  ),
+                ),
+              ),
+            ),
+            const Positioned(
+              left: -4,
+              top: 0,
+              child: SakuraBranch(width: 92, height: 48, mirrored: true),
+            ),
+            if (extraDecoration != null)
+              Positioned(right: 14, bottom: 10, child: extraDecoration!),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 34, 20, 26),
+              child: Center(child: child),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Fond le décor vers le haut-gauche, pour qu'il n'ait pas de bord net.
+class FadedCorner extends StatelessWidget {
+  const FadedCorner({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (rect) => const RadialGradient(
+        center: Alignment.bottomRight,
+        radius: 1.1,
+        colors: [Colors.white, Colors.transparent],
+        stops: [0.35, 1],
+      ).createShader(rect),
+      child: child,
+    );
+  }
+}
+
+/// Bloc « titre + texte » précédé d'une icône (Contexte, Où on le voit…).
+class InfoBlock extends StatelessWidget {
+  const InfoBlock({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.text,
+  });
+
+  final IconData icon;
+  final String title;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 20, color: AppColors.navy),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.navy,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                text,
+                style: const TextStyle(fontSize: 14, color: AppColors.muted),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Sélecteur à boutons égaux (modes du quiz de phrases).
+class ModeSelector<T> extends StatelessWidget {
+  const ModeSelector({
+    super.key,
+    required this.values,
+    required this.selected,
+    required this.labelOf,
+    required this.onChanged,
+  });
+
+  final List<T> values;
+  final T selected;
+  final String Function(T) labelOf;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (final (i, value) in values.indexed) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(child: _modeButton(value, value == selected)),
+        ],
+      ],
+    );
+  }
+
+  Widget _modeButton(T value, bool active) {
+    final shape = BorderRadius.circular(14);
+    return Material(
+      color: active ? AppColors.primarySoft : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: shape,
+        side: BorderSide(
+          color: active ? AppColors.primary : AppColors.border,
+          width: active ? 1.5 : 1,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: shape,
+        onTap: () => onChanged(value),
+        child: SizedBox(
+          height: 40,
+          child: Center(
+            child: Text(
+              labelOf(value),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                color: active ? AppColors.primary : AppColors.navy,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Champ de recherche arrondi, avec un bouton optionnel à droite.
+class SearchField extends StatelessWidget {
+  const SearchField({
+    super.key,
+    required this.controller,
+    required this.hint,
+    required this.onChanged,
+    this.trailing,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final ValueChanged<String> onChanged;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(24),
+      borderSide: const BorderSide(color: AppColors.border),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 8, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: controller,
+              onChanged: onChanged,
+              decoration: InputDecoration(
+                hintText: hint,
+                hintStyle: const TextStyle(color: AppColors.muted),
+                prefixIcon: const Icon(Icons.search, color: AppColors.navy),
+                suffixIcon: controller.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          controller.clear();
+                          onChanged('');
+                        },
+                      )
+                    : null,
+                filled: true,
+                fillColor: Colors.white,
+                border: border,
+                enabledBorder: border,
+                focusedBorder: border.copyWith(
+                  borderSide: const BorderSide(color: AppColors.primary),
+                ),
+                contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                isDense: true,
+              ),
+            ),
+          ),
+          if (trailing != null) trailing! else const SizedBox(width: 8),
+        ],
+      ),
+    );
+  }
+}
+
+/// Titre de catégorie dans les listes.
+class CategoryTitle extends StatelessWidget {
+  const CategoryTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w800,
+        color: AppColors.navy,
+      ),
+    );
+  }
+}
+
+/// Encadré de correction vert (correct) / rouge (raté).
+class FeedbackBox extends StatelessWidget {
+  const FeedbackBox({
+    super.key,
+    required this.correct,
+    required this.child,
+    this.headerTrailing,
+  });
+
+  final bool correct;
+  final Widget child;
+  final Widget? headerTrailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = correct ? AppColors.success : AppColors.error;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: correct ? AppColors.successSoft : AppColors.errorSoft,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                correct ? Icons.check_circle : Icons.cancel,
+                color: color,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                correct ? 'Correct !' : 'Raté !',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: color,
+                  fontSize: 16,
+                ),
+              ),
+              if (headerTrailing != null) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: headerTrailing,
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          child,
+        ],
+      ),
+    );
+  }
+}

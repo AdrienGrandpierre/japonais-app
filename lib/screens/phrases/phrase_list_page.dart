@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../models/phrase.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/phrase_card.dart';
+import '../../widgets/ui_kit.dart';
 
 class PhraseListPage extends StatefulWidget {
   const PhraseListPage({
@@ -59,6 +61,7 @@ class _PhraseListPageState extends State<PhraseListPage>
       phrase: phrase,
       score: score,
       onPlay: () => _speakJapanese(phrase.japanese),
+      onSpeak: _speakJapanese,
     );
   }
 
@@ -84,19 +87,11 @@ class _PhraseListPageState extends State<PhraseListPage>
 
     // Titres toujours construits (pour « Aller à un groupe »), cartes construites à la demande.
     final slivers = <Widget>[
-      for (final (i, entry) in grouped.entries.indexed) ...[
+      for (final entry in grouped.entries) ...[
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(16, i == 0 ? 8 : 0, 16, 12),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
           sliver: SliverToBoxAdapter(
-            child: Text(
-              entry.key,
-              key: _categoryKeys[entry.key],
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ),
+            child: CategoryTitle(entry.key, key: _categoryKeys[entry.key]),
           ),
         ),
         SliverPadding(
@@ -115,37 +110,11 @@ class _PhraseListPageState extends State<PhraseListPage>
       top: false,
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _searchController,
-                    onChanged: (value) => setState(() => _searchQuery = value),
-                    decoration: InputDecoration(
-                      hintText: 'Rechercher une traduction...',
-                      prefixIcon: const Icon(Icons.search),
-                      suffixIcon: _searchQuery.isNotEmpty
-                          ? IconButton(
-                              icon: const Icon(Icons.clear),
-                              onPressed: () {
-                                _searchController.clear();
-                                setState(() => _searchQuery = '');
-                              },
-                            )
-                          : null,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                _buildCategoryMenuButton(grouped.keys.toList()),
-              ],
-            ),
+          SearchField(
+            controller: _searchController,
+            hint: 'Rechercher une traduction...',
+            onChanged: (value) => setState(() => _searchQuery = value),
+            trailing: _buildCategoryMenuButton(grouped.keys.toList()),
           ),
           Expanded(
             child: grouped.isEmpty
@@ -167,7 +136,7 @@ class _PhraseListPageState extends State<PhraseListPage>
 
   Widget _buildCategoryMenuButton(List<String> categories) {
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.list),
+      icon: const Icon(Icons.tune, color: AppColors.navy),
       tooltip: 'Aller à un groupe',
       onSelected: _scrollToCategory,
       itemBuilder: (context) => categories

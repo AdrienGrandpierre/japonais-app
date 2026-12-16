@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/reading_word.dart';
+import '../../widgets/ui_kit.dart';
 import 'reading_choice_page.dart';
 import 'reading_list_page.dart';
 import 'reading_recall_page.dart';
@@ -12,51 +13,54 @@ class ReadingSection extends StatelessWidget {
     required this.performance,
     required this.onResult,
     required this.onReset,
+    required this.onBack,
   });
 
   final List<ReadingWord> words;
   final Map<String, int> performance;
   final void Function(String key, bool correct) onResult;
   final VoidCallback onReset;
+  final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Lecture'),
-          actions: [
-            IconButton(
-              tooltip: 'Réinitialiser les scores',
-              icon: const Icon(Icons.refresh),
-              onPressed: () {
-                onReset();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Scores de lecture réinitialisés.'),
-                  ),
-                );
-              },
-            ),
-          ],
-          bottom: const TabBar(
-            tabs: [
-              Tab(text: 'Facile'),
-              Tab(text: 'Normal'),
-              Tab(text: 'Liste'),
-            ],
-          ),
-        ),
-        body: TabBarView(
+        body: Column(
           children: [
-            ReadingChoicePage(words: words),
-            ReadingRecallPage(
-              words: words,
-              performance: performance,
-              onResult: onResult,
+            SectionHeader(
+              title: 'Lecture',
+              onBack: onBack,
+              actions: [
+                IconButton(
+                  tooltip: 'Réinitialiser les scores',
+                  icon: const Icon(Icons.refresh),
+                  onPressed: () {
+                    onReset();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Scores de lecture réinitialisés.'),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
-            ReadingListPage(words: words, performance: performance),
+            const PillTabBar(labels: ['Facile', 'Normal', 'Liste']),
+            Expanded(
+              child: TabBarView(
+                children: [
+                  ReadingChoicePage(words: words),
+                  ReadingRecallPage(
+                    words: words,
+                    performance: performance,
+                    onResult: onResult,
+                  ),
+                  ReadingListPage(words: words, performance: performance),
+                ],
+              ),
+            ),
           ],
         ),
       ),

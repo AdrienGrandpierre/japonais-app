@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../models/reading_word.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/reading_word_views.dart';
+import '../../widgets/ui_kit.dart';
 
 /// Facile : QCM, le mot en grand → trouver son sens parmi 4 propositions.
 class ReadingChoicePage extends StatefulWidget {
@@ -98,58 +100,39 @@ class _ReadingChoicePageState extends State<ReadingChoicePage>
     });
   }
 
-  Color _choiceColor(int index, ThemeData theme) {
-    if (_answered && index == _correctIndex) return Colors.green.shade100;
-    if (_answered && index == _selectedIndex) return Colors.red.shade100;
-    return theme.colorScheme.surfaceContainerHighest;
+  ChoiceState _choiceState(int index) {
+    if (!_answered) return ChoiceState.neutral;
+    if (index == _correctIndex) return ChoiceState.correct;
+    if (index == _selectedIndex) return ChoiceState.wrong;
+    return ChoiceState.dimmed;
   }
 
-  Color _choiceBorderColor(int index) {
-    if (_answered && index == _correctIndex) return Colors.green;
-    if (_answered && index == _selectedIndex) return Colors.red;
-    return Colors.transparent;
-  }
-
-  Widget _buildChoice(int i, ThemeData theme) {
+  Widget _buildChoice(int i) {
     final choice = _choices[i];
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: _choiceColor(i, theme),
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () => _onChoiceTap(i),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: _choiceBorderColor(i), width: 2),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  choice.french,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 18),
-                ),
-                if (_answered && i != _correctIndex) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    '${choice.japanese}  ${choice.romanji}',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ],
+    return ChoiceCard(
+      state: _choiceState(i),
+      onTap: () => _onChoiceTap(i),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            choice.french,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: AppColors.navy,
             ),
           ),
-        ),
+          if (_answered && i != _correctIndex) ...[
+            const SizedBox(height: 2),
+            Text(
+              '${choice.japanese}  ${choice.romanji}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13, color: AppColors.muted),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -162,10 +145,10 @@ class _ReadingChoicePageState extends State<ReadingChoicePage>
       return const Center(child: Text('Aucun mot disponible.'));
     }
 
-    final theme = Theme.of(context);
     return SafeArea(
+      top: false,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -177,10 +160,9 @@ class _ReadingChoicePageState extends State<ReadingChoicePage>
                   children: [
                     ReadingPrompt(word: current),
                     const SizedBox(height: 16),
-                    for (var i = 0; i < _choices.length; i++)
-                      _buildChoice(i, theme),
+                    for (var i = 0; i < _choices.length; i++) _buildChoice(i),
                     if (_answered) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
                       ReadingAnswer(
                         word: current,
                         correct: _selectedIndex == _correctIndex,
@@ -192,9 +174,10 @@ class _ReadingChoicePageState extends State<ReadingChoicePage>
               ),
             ),
             const SizedBox(height: 12),
-            ElevatedButton(
+            PrimaryButton(
+              label: 'Suivant',
+              icon: Icons.arrow_forward_rounded,
               onPressed: _answered ? _nextQuestion : null,
-              child: const Text('Suivant'),
             ),
           ],
         ),

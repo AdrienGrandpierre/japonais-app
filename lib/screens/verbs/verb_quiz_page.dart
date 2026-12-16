@@ -5,6 +5,9 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../enums/quiz_mode.dart';
 import '../../models/verb.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/decorations.dart';
+import '../../widgets/ui_kit.dart';
 
 class VerbQuizPage extends StatefulWidget {
   const VerbQuizPage({
@@ -73,11 +76,9 @@ class _VerbQuizPageState extends State<VerbQuizPage>
   }
 
   Widget _buildSpeakButton(String text) {
-    return IconButton(
-      tooltip: 'Écouter',
-      visualDensity: VisualDensity.compact,
-      onPressed: () => _tts.speak(text),
-      icon: const Icon(Icons.volume_up),
+    return Padding(
+      padding: const EdgeInsets.only(left: 8),
+      child: SpeakButton(onPressed: () => _tts.speak(text), size: 38),
     );
   }
 
@@ -199,32 +200,19 @@ class _VerbQuizPageState extends State<VerbQuizPage>
     });
   }
 
-  Color _choiceColor(int index) {
-    if (!_answered) {
-      return Theme.of(context).colorScheme.surfaceContainerHighest;
-    }
-    final isCorrect = index == _correctIndex;
-    final isSelected = index == _selectedIndex;
-    if (isCorrect) return Colors.green.shade100;
-    if (isSelected) return Colors.red.shade100;
-    return Theme.of(context).colorScheme.surfaceContainerHighest;
-  }
-
-  Color _choiceBorderColor(int index) {
-    if (!_answered) return Colors.transparent;
-    final isCorrect = index == _correctIndex;
-    final isSelected = index == _selectedIndex;
-    if (isCorrect) return Colors.green;
-    if (isSelected) return Colors.red;
-    return Colors.transparent;
+  ChoiceState _choiceState(int index) {
+    if (!_answered) return ChoiceState.neutral;
+    if (index == _correctIndex) return ChoiceState.correct;
+    if (index == _selectedIndex) return ChoiceState.wrong;
+    return ChoiceState.dimmed;
   }
 
   Widget _buildChip(String label, Color color) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(8),
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         label,
@@ -240,8 +228,8 @@ class _VerbQuizPageState extends State<VerbQuizPage>
   Widget _buildFormBadge(ThemeData theme) {
     final register = _targetForm.register;
     final registerColor = switch (register) {
-      'poli' => Colors.blue.shade700,
-      'familier' => Colors.deepOrange.shade700,
+      'poli' => AppColors.primary,
+      'familier' => AppColors.orange,
       _ => null,
     };
     return Wrap(
@@ -264,10 +252,10 @@ class _VerbQuizPageState extends State<VerbQuizPage>
   Widget _buildConjugatedFrench(ThemeData theme) {
     return Text(
       '« ${_targetForm.french.replaceAll(_registerSuffix, '')} »',
-      style: TextStyle(
+      style: const TextStyle(
         fontSize: 26,
-        fontWeight: FontWeight.bold,
-        color: theme.colorScheme.onPrimaryContainer,
+        fontWeight: FontWeight.w800,
+        color: AppColors.navy,
       ),
       textAlign: TextAlign.center,
     );
@@ -328,21 +316,26 @@ class _VerbQuizPageState extends State<VerbQuizPage>
   }
 
   Widget _buildPrompt(ThemeData theme) {
-    final onContainer = theme.colorScheme.onPrimaryContainer;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(16),
-      ),
+    const onContainer = AppColors.navy;
+    final easy = _difficulty == VerbDifficulty.easy;
+    return PromptCard(
+      minHeight: easy ? 130 : 150,
+      tint: easy ? PromptTint.sakura : PromptTint.sky,
+      extraDecoration: easy ? const Torii(width: 52, height: 44) : null,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: switch (_difficulty) {
           VerbDifficulty.easy => [
+            const Text(
+              'Comment dit-on...',
+              style: TextStyle(fontSize: 14, color: AppColors.navy),
+            ),
+            const SizedBox(height: 6),
             Text(
               _currentVerb.french,
-              style: TextStyle(
-                fontSize: 30,
-                fontWeight: FontWeight.bold,
+              style: const TextStyle(
+                fontSize: 32,
+                fontWeight: FontWeight.w800,
                 color: onContainer,
               ),
               textAlign: TextAlign.center,
@@ -396,65 +389,56 @@ class _VerbQuizPageState extends State<VerbQuizPage>
 
   Widget _buildChoice(int i, ThemeData theme) {
     final choice = _choices[i];
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Material(
-        color: _choiceColor(i),
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () => _onChoiceTap(i),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: _choiceBorderColor(i), width: 2),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Terminaison mise en valeur seulement après la réponse.
-                    Text.rich(
-                      _withEnding(
-                        choice.japanese,
-                        _answered ? choice.ending : null,
-                        const TextStyle(fontSize: 20),
-                        theme,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text.rich(
-                      _withEnding(
-                        choice.romanji,
-                        _answered ? choice.endingRomanji : null,
-                        TextStyle(
-                          fontSize: 16,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                        theme,
-                      ),
-                    ),
-                  ],
+    return ChoiceCard(
+      state: _choiceState(i),
+      onTap: () => _onChoiceTap(i),
+      child: Row(
+        children: [
+          // Terminaison mise en valeur seulement après la réponse.
+          Expanded(
+            child: Text.rich(
+              _withEnding(
+                choice.japanese,
+                _answered ? choice.ending : null,
+                const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.navy,
                 ),
-                if (_answered) ...[
-                  const SizedBox(height: 4),
+                theme,
+              ),
+              textAlign: TextAlign.right,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  _withEnding(
+                    choice.romanji,
+                    _answered ? choice.endingRomanji : null,
+                    const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.navy,
+                    ),
+                    theme,
+                  ),
+                ),
+                if (_answered)
                   Text(
                     choice.detail,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: theme.colorScheme.onSurfaceVariant,
+                      color: AppColors.muted,
                     ),
                   ),
-                ],
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -500,57 +484,26 @@ class _VerbQuizPageState extends State<VerbQuizPage>
   }
 
   Widget _buildFeedback(ThemeData theme) {
-    final isCorrect = _selectedIndex == _correctIndex;
-    final color = isCorrect ? Colors.green : Colors.red;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isCorrect ? Colors.green.shade50 : Colors.red.shade50,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color),
-      ),
+    return FeedbackBox(
+      correct: _selectedIndex == _correctIndex,
+      headerTrailing: _difficulty == VerbDifficulty.easy
+          ? null
+          : Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                _targetForm.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              ),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(
-                isCorrect ? Icons.check_circle : Icons.cancel,
-                color: color,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                isCorrect ? 'Correct !' : 'Raté !',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                  fontSize: 16,
-                ),
-              ),
-              if (_difficulty != VerbDifficulty.easy) ...[
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    _targetForm.label,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
@@ -614,8 +567,9 @@ class _VerbQuizPageState extends State<VerbQuizPage>
 
     final theme = Theme.of(context);
     return SafeArea(
+      top: false,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -630,7 +584,7 @@ class _VerbQuizPageState extends State<VerbQuizPage>
                     for (var i = 0; i < _choices.length; i++)
                       _buildChoice(i, theme),
                     if (_answered) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
                       _buildFeedback(theme),
                     ],
                   ],
@@ -638,9 +592,10 @@ class _VerbQuizPageState extends State<VerbQuizPage>
               ),
             ),
             const SizedBox(height: 12),
-            ElevatedButton(
+            PrimaryButton(
+              label: 'Suivant',
+              icon: Icons.arrow_forward_rounded,
               onPressed: _answered ? _nextQuestion : null,
-              child: const Text('Suivant'),
             ),
           ],
         ),

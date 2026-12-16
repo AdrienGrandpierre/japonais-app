@@ -13,7 +13,7 @@ L'interface est entièrement en français. Le nom affiché est "Hanasō".
 ## Architecture des fichiers
 ```
 lib/
-├── main.dart              # Point d'entrée, MaterialApp (home: MainShell), thème bleu
+├── main.dart              # Point d'entrée, MaterialApp (home: MainShell), thème buildAppTheme()
 ├── data/
 │   ├── performance_repository.dart  # Scores (SharedPreferences), une instance par module : .phrases, .reading
 │   ├── phrase_repository.dart    # Charge phrases.json depuis les assets
@@ -23,29 +23,33 @@ lib/
 │   ├── app_section.dart   # AppSection {home, phrases, verbs, reading} (label + icônes des onglets)
 │   └── quiz_mode.dart     # QuizMode {mix, frenchToJapanese, japaneseToFrench}
 │                          # VerbDifficulty {easy, normal, hard} (+ label)
+├── theme/
+│   └── app_theme.dart     # AppColors (palette bleu ciel / navy / sakura, dégradé primaire, ombre douce) + buildAppTheme()
 ├── models/
 │   ├── phrase.dart        # Modèles Phrase et PhraseDialogLine
 │   ├── reading_word.dart  # Modèle ReadingWord (mot du module Lecture)
 │   └── verb.dart          # Modèles Verb, VerbForm, VerbFormExample
 ├── screens/
 │   ├── main_shell.dart    # Racine : NavigationBar + IndexedStack, charge phrases, mots de lecture + scores une seule fois
-│   ├── home_page.dart     # Accueil : « Réviser maintenant », stats phrases + lecture, raccourcis modules
+│   ├── home_page.dart     # Accueil : bandeau (Fuji/pagode/sakura), « Ma progression » (anneaux), « Prêt à pratiquer ? », tuiles « S'entraîner »
 │   ├── phrases/
-│   │   ├── phrases_section.dart   # AppBar + TabBar Quiz / Liste, bouton reset des scores
+│   │   ├── phrases_section.dart   # SectionHeader + PillTabBar Quiz / Liste, bouton reset des scores
 │   │   ├── phrase_quiz_page.dart  # Onglet Quiz (sélection pondérée, TTS, modes)
 │   │   └── phrase_list_page.dart  # Onglet Liste (recherche, saut par catégorie, scores)
 │   ├── reading/
-│   │   ├── reading_section.dart     # AppBar + TabBar Facile / Normal / Liste, bouton reset des scores
+│   │   ├── reading_section.dart     # SectionHeader + PillTabBar Facile / Normal / Liste, bouton reset des scores
 │   │   ├── reading_choice_page.dart # Onglet Facile (QCM sur le sens)
 │   │   ├── reading_recall_page.dart # Onglet Normal (de tête, met à jour le score)
 │   │   └── reading_list_page.dart   # Onglet Liste (recherche, groupé par catégorie, scores)
 │   └── verbs/
-│       ├── verbs_section.dart     # Charge verbs.json, AppBar + TabBar Facile / Normal / Difficile
+│       ├── verbs_section.dart     # Charge verbs.json, SectionHeader + PillTabBar Facile / Normal / Difficile
 │       └── verb_quiz_page.dart    # QCM sur les conjugaisons (une instance par difficulté)
 └── widgets/
-    ├── phrase_card.dart   # Carte expansible avec japonais/romanji/français/contexte/dialogue
-    ├── reading_word_views.dart  # ReadingPrompt (mot en grand) + ReadingAnswer (correction)
-    └── score_box.dart     # Indicateur visuel du score (-5 à +5, rouge→vert)
+    ├── decorations.dart   # Décors dessinés en CustomPainter (pas d'images) : SakuraBranch, SeigaihaPattern, FujiLandscape, Pagoda, Torii
+    ├── ui_kit.dart        # Composants partagés : SectionHeader, PillTabBar, SoftCard, PrimaryButton, ResultButtons, SpeakButton, ScoreRing,
+    │                      #   ChoiceCard (+ ChoiceState), PromptCard (+ PromptTint), FadedCorner, InfoBlock, ModeSelector, SearchField, CategoryTitle, FeedbackBox
+    ├── phrase_card.dart   # Ligne de liste (ScoreRing, écoute, chevron qui déplie contexte/dialogue) + PhraseDialogView
+    └── reading_word_views.dart  # ReadingPrompt (mot en grand) + ReadingAnswer (correction) + readingCategoryStyle (icône/couleur par catégorie)
 ```
 
 ## Données (assets/phrases.json)
@@ -67,7 +71,8 @@ lib/
 - Chaque catégorie contient un tableau de mots : `japanese`, `romanji`, `french`, `context` (optionnel, « où on le voit »)
 
 ## Logique du quiz de phrases (PhraseQuizPage)
-- **3 modes** : Français→Japonais, Japonais→Français, Mixte
+- **3 modes** (`ModeSelector` : FR → JP / JP → FR / Mixte) : Français→Japonais, Japonais→Français, Mixte
+- **Affichage** : `PromptCard` (« Comment dit-on en japonais ? » / « Que veut dire cette phrase ? ») + « Dévoiler » ; une fois dévoilé : rappel de la question, carte réponse (japonais, romanji, écoute, Contexte, Dialogue) et `ResultButtons`
 - **Score** : chaque phrase a un score de -5 à +5 (persisté dans SharedPreferences sous la clé `phrasePerformance` via `PerformanceRepository`), détenu par `MainShell` et partagé avec l'Accueil, le Quiz et la Liste
 - **Sélection pondérée** : poids = `(5 - score).clamp(1, 10)` — les phrases mal maîtrisées apparaissent plus souvent
 - **Clé unique phrase** : `"$japanese|$romanji|$french"`
@@ -77,11 +82,12 @@ lib/
 ## Accueil (HomePage)
 - Carte « Réviser maintenant » : ouvre Phrases › Quiz en Français→Japonais (via `revisionRequest` incrémenté dans MainShell)
 - Stats des phrases et de la lecture (`_ProgressCard`) : maîtrisées (score ≥ 4 = 4 réussites d'affilée), en cours, à revoir (score ≤ -2 = 2 ratés d'affilée)
-- Raccourcis vers chaque module (générés depuis `AppSection`)
+- Anneaux de progression = part des éléments maîtrisés ; « N à revoir » affiché sous l'anneau si > 0
+- Raccourcis « S'entraîner » vers chaque module (générés depuis `AppSection`, sous-titre et couleurs dans `HomePage._sectionStyle`)
 
 ## Logique du quiz de verbes (VerbQuizPage)
-- **Format** : QCM à 4 choix (japonais + romanji) ; la difficulté est choisie via les onglets de l'AppBar (`VerbDifficulty.label`, Normal par défaut) ; contenu scrollable, bouton « Suivant » (ElevatedButton pleine largeur) fixé en bas, désactivé tant qu'on n'a pas répondu
-- **Facile** : affiche l'infinitif français (ex: "Venir") → trouver le verbe brut parmi 4 verbes ; la correction montre les formes courantes (`_commonForms` : passé poli, négatif poli, progressif, vouloir)
+- **Format** : QCM à 4 choix (japonais + romanji) ; la difficulté est choisie via les onglets de l'AppBar (`VerbDifficulty.label`, Normal par défaut) ; contenu scrollable, bouton « Suivant » (`PrimaryButton`) fixé en bas, désactivé tant qu'on n'a pas répondu
+- **Facile** : « Comment dit-on... » + infinitif français (ex: "Venir"), carte décorée d'un torii → trouver le verbe brut parmi 4 verbes ; la correction montre les formes courantes (`_commonForms` : passé poli, négatif poli, progressif, vouloir)
 - **Normal** (défaut) : verbe en petit (japonais + romanji sur la même ligne, français en dessous) + phrase conjuguée en français en grand (sans « (poli) »/« (familier) ») + chips forme et registre coloré (poli bleu, familier orange, neutre masqué) → distracteurs pris d'abord dans la même famille de formes (`_formFamilies` : passé/négatif poli/familier, formes en -te, vouloir/potentiel/impératif)
 - **Difficile** : phrase conjuguée en français + chips forme/registre seulement → 4 verbes différents à la même forme
 - **Après réponse** : vert/rouge sur les choix, détail de chaque choix, feedback (scroll automatique) avec la bonne réponse (sauf en facile : forme dictionnaire en rappel, terminaison `ending`/`ending_romanji` en gras couleur primaire dans le mot, ligne « Terminaison : 〜ました -mashita » ; la terminaison est aussi mise en gras sur chaque choix après réponse) et l'exemple (sauf en facile)
@@ -93,16 +99,23 @@ lib/
 - **Onglets** : Facile / Normal / Liste ; mot affiché en grand (`ReadingPrompt`) ; correction commune (`ReadingAnswer` : romanji, français, « Où on le voit », bouton écouter)
 - **Facile** : QCM, mot → 4 sens en français, distracteurs pris d'abord dans la même catégorie (sans doublon de sens) ; pas de lecture audio automatique ; bouton « Suivant » fixé en bas ; ne met pas à jour le score
 - **Normal** : de tête, mot seul → « Dévoiler » → Réussi / Raté ; sélection pondérée (même formule que les phrases, jamais deux fois le même mot d'affilée)
-- **Liste** : recherche (français, romanji, japonais), groupée par catégorie, `ScoreBox` + mot + romanji + sens + contexte + TTS
+- **Liste** : recherche (français, romanji, japonais), groupée par catégorie, tuile icône de catégorie (`readingCategoryStyle`) + mot + romanji + sens + contexte + TTS + `ScoreRing`
 - **Score** : même série -5 à +5 que les phrases, mis à jour uniquement en Normal, persisté sous `readingPerformance` (`PerformanceRepository.reading`) ; clé unique `"$japanese|$romanji"`
 
 ## Navigation
 - **MainShell** : `NavigationBar` en bas + `IndexedStack` (l'état de chaque onglet est conservé)
 - **Onglets** (`AppSection`) : Accueil (défaut) / Phrases / Verbes / Lecture
 - **Bouton retour** : `PopScope` dans MainShell → revient à l'Accueil depuis un autre onglet, ne quitte l'app que depuis l'Accueil
-- **Phrases** : `TabBar` Quiz / Liste dans l'AppBar ; **Verbes** : `TabBar` Facile / Normal / Difficile ; **Lecture** : `TabBar` Facile / Normal / Liste (`AutomaticKeepAliveClientMixin` sur les onglets)
+- **En-tête des modules** (`SectionHeader`) : flèche retour (`onBack` → Accueil, passé par MainShell), titre, actions, branche de sakura
+- **Phrases** : `PillTabBar` Quiz / Liste ; **Verbes** : `PillTabBar` Facile / Normal / Difficile ; **Lecture** : `PillTabBar` Facile / Normal / Liste (TabBar stylée en pilule, `AutomaticKeepAliveClientMixin` sur les onglets)
 - **Ajouter un module** : nouvelle valeur dans `AppSection` + cas dans `MainShell._buildSection` (+ sous-titre dans `HomePage`) ; max 5 onglets
 - Pas de tiroir, pas de navigation nommée, pas de `Navigator.push` entre modules
+
+## Design (UI)
+- Inspiré d'un moodboard « Japon doux » : fond bleu ciel (`AppColors.background`), cartes blanches arrondies (18–22) à ombre douce, texte navy, bouton principal en dégradé bleu, Raté/Réussi en pilules rouge/verte claires
+- Décors japonais dessinés (`widgets/decorations.dart`) : sakura dans les en-têtes et les cartes de question, vagues seigaiha estompées (`FadedCorner`), Fuji + pagode sur l'Accueil, torii en Verbes › Facile
+- Toujours réutiliser `AppColors` et les composants de `ui_kit.dart` plutôt que des couleurs / widgets Material bruts
+- Score affiché en anneau (`ScoreRing`) : % = série de réussites × 20, rouge avec « ! » si score négatif
 
 ## Conventions de code
 - Dart idiomatique, classes immutables avec `const` constructors

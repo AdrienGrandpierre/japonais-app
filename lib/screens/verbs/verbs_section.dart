@@ -3,10 +3,13 @@ import 'package:flutter/material.dart';
 import '../../data/verb_repository.dart';
 import '../../enums/quiz_mode.dart';
 import '../../models/verb.dart';
+import '../../widgets/ui_kit.dart';
 import 'verb_quiz_page.dart';
 
 class VerbsSection extends StatefulWidget {
-  const VerbsSection({super.key});
+  const VerbsSection({super.key, required this.onBack});
+
+  final VoidCallback onBack;
 
   @override
   State<VerbsSection> createState() => _VerbsSectionState();
@@ -33,20 +36,24 @@ class _VerbsSectionState extends State<VerbsSection> {
       length: VerbDifficulty.values.length,
       initialIndex: VerbDifficulty.normal.index,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Verbes'),
-          bottom: TabBar(
-            tabs: [for (final d in VerbDifficulty.values) Tab(text: d.label)],
-          ),
+        body: Column(
+          children: [
+            SectionHeader(title: 'Verbes', onBack: widget.onBack),
+            PillTabBar(
+              labels: [for (final d in VerbDifficulty.values) d.label],
+            ),
+            Expanded(
+              child: verbs == null
+                  ? const Center(child: CircularProgressIndicator())
+                  : TabBarView(
+                      children: [
+                        for (final d in VerbDifficulty.values)
+                          VerbQuizPage(verbs: verbs, difficulty: d),
+                      ],
+                    ),
+            ),
+          ],
         ),
-        body: verbs == null
-            ? const Center(child: CircularProgressIndicator())
-            : TabBarView(
-                children: [
-                  for (final d in VerbDifficulty.values)
-                    VerbQuizPage(verbs: verbs, difficulty: d),
-                ],
-              ),
       ),
     );
   }
