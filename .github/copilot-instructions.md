@@ -71,7 +71,7 @@ lib/
 - **Sélection pondérée** : poids = `(5 - score).clamp(1, 10)` — les phrases mal maîtrisées apparaissent plus souvent
 - **Clé unique phrase** : `"$japanese|$romanji|$french"`
 - Boutons "Réussi" / "Raté" après avoir dévoilé la réponse (score mis à jour uniquement en mode Français→Japonais) ; le score est une série : réussi → `max(score, 0) + 1`, raté → `min(score, 0) - 1`
-- TTS japonais (vitesse 0.45, pitch 1.0)
+- TTS japonais (vitesse 0.45, pitch 1.0), à la demande : icône « Écouter » à droite du texte japonais (question ou réponse selon le mode) et de chaque ligne de dialogue
 
 ## Accueil (HomePage)
 - Carte « Réviser maintenant » : ouvre Phrases › Quiz en Français→Japonais (via `revisionRequest` incrémenté dans MainShell)
@@ -84,7 +84,7 @@ lib/
 - **Normal** (défaut) : verbe en petit (japonais + romanji sur la même ligne, français en dessous) + phrase conjuguée en français en grand (sans « (poli) »/« (familier) ») + chips forme et registre coloré (poli bleu, familier orange, neutre masqué) → distracteurs pris d'abord dans la même famille de formes (`_formFamilies` : passé/négatif poli/familier, formes en -te, vouloir/potentiel/impératif)
 - **Difficile** : phrase conjuguée en français + chips forme/registre seulement → 4 verbes différents à la même forme
 - **Après réponse** : vert/rouge sur les choix, détail de chaque choix, feedback (scroll automatique) avec la bonne réponse (terminaison colorée par rapport à la forme dictionnaire, sauf en facile) et l'exemple (sauf en facile)
-- Pas de TTS dans le jeu de verbes
+- TTS uniquement à la demande (pas de lecture automatique) : bouton « Écouter » dans le feedback, à côté de la bonne réponse et de l'exemple (sauf en facile)
 - Pas de score persisté pour les verbes
 
 ## Module Lecture (reconnaissance visuelle)

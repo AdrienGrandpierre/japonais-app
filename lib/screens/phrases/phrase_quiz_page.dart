@@ -110,8 +110,25 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
     _pickNewQuestion();
   }
 
-  Future<void> _speakJapanese() async {
-    await _tts.speak(_currentPhrase.japanese);
+  Widget _buildSpeakButton(String text) {
+    return IconButton(
+      tooltip: 'Écouter',
+      visualDensity: VisualDensity.compact,
+      onPressed: () => _tts.speak(text),
+      icon: const Icon(Icons.volume_up),
+    );
+  }
+
+  /// Texte avec, s'il est en japonais, l'icône d'écoute à sa droite.
+  Widget _buildSpeakableText(String text, TextStyle style, bool japanese) {
+    final label = Text(text, style: style);
+    if (!japanese) return label;
+    return Row(
+      children: [
+        Expanded(child: label),
+        _buildSpeakButton(_currentPhrase.japanese),
+      ],
+    );
   }
 
   String get _promptLabel {
@@ -204,23 +221,12 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
                               style: Theme.of(context).textTheme.labelLarge,
                             ),
                             const SizedBox(height: 12),
-                            Text(
+                            _buildSpeakableText(
                               _promptText,
-                              style: const TextStyle(
-                                fontSize: 22,
-                                height: 1.35,
-                              ),
+                              const TextStyle(fontSize: 22, height: 1.35),
+                              _mode == QuizMode.japaneseToFrench ||
+                                  (_mode == QuizMode.mix && !_isFrenchPrompt),
                             ),
-                            if (_mode == QuizMode.japaneseToFrench ||
-                                (_mode == QuizMode.mix && !_isFrenchPrompt))
-                              Padding(
-                                padding: const EdgeInsets.only(top: 16),
-                                child: OutlinedButton.icon(
-                                  onPressed: _speakJapanese,
-                                  icon: const Icon(Icons.volume_up),
-                                  label: const Text('Écouter le japonais'),
-                                ),
-                              ),
                           ],
                         ),
                       ),
@@ -242,12 +248,11 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
                                 style: Theme.of(context).textTheme.labelLarge,
                               ),
                               const SizedBox(height: 12),
-                              Text(
+                              _buildSpeakableText(
                                 _answerText,
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  height: 1.35,
-                                ),
+                                const TextStyle(fontSize: 20, height: 1.35),
+                                _mode == QuizMode.frenchToJapanese ||
+                                    (_mode == QuizMode.mix && _isFrenchPrompt),
                               ),
                               if (_currentPhrase.context.isNotEmpty) ...[
                                 const SizedBox(height: 16),
@@ -275,12 +280,19 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
                                       crossAxisAlignment:
                                           CrossAxisAlignment.stretch,
                                       children: [
-                                        Text(
-                                          line.japanese,
-                                          style: const TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold,
-                                          ),
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                line.japanese,
+                                                style: const TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
+                                            _buildSpeakButton(line.japanese),
+                                          ],
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
@@ -303,16 +315,6 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
                                   ),
                                 ),
                               ],
-                              if (_mode == QuizMode.frenchToJapanese ||
-                                  (_mode == QuizMode.mix && _isFrenchPrompt))
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 16),
-                                  child: OutlinedButton.icon(
-                                    onPressed: _speakJapanese,
-                                    icon: const Icon(Icons.volume_up),
-                                    label: const Text('Écouter le japonais'),
-                                  ),
-                                ),
                             ],
                           ),
                         ),

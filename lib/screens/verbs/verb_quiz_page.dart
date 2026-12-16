@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../enums/quiz_mode.dart';
 import '../../models/verb.dart';
@@ -38,6 +39,7 @@ class _VerbQuizPageState extends State<VerbQuizPage>
 
   final Random _random = Random();
   final ScrollController _scrollController = ScrollController();
+  final FlutterTts _tts = FlutterTts();
 
   VerbDifficulty get _difficulty => widget.difficulty;
   late Verb _currentVerb;
@@ -53,13 +55,30 @@ class _VerbQuizPageState extends State<VerbQuizPage>
   @override
   void initState() {
     super.initState();
+    _initTts();
     if (widget.verbs.isNotEmpty) _prepareQuestion();
   }
 
   @override
   void dispose() {
+    _tts.stop();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  Future<void> _initTts() async {
+    await _tts.setLanguage('ja-JP');
+    await _tts.setSpeechRate(0.45);
+    await _tts.setPitch(1.0);
+  }
+
+  Widget _buildSpeakButton(String text) {
+    return IconButton(
+      tooltip: 'Écouter',
+      visualDensity: VisualDensity.compact,
+      onPressed: () => _tts.speak(text),
+      icon: const Icon(Icons.volume_up),
+    );
   }
 
   void _prepareQuestion() {
@@ -463,7 +482,14 @@ class _VerbQuizPageState extends State<VerbQuizPage>
             ],
           ),
           const SizedBox(height: 10),
-          _buildCorrectAnswer(_choices[_correctIndex], theme),
+          Row(
+            children: [
+              Expanded(
+                child: _buildCorrectAnswer(_choices[_correctIndex], theme),
+              ),
+              _buildSpeakButton(_choices[_correctIndex].japanese),
+            ],
+          ),
           if (_difficulty == VerbDifficulty.easy) ...[
             Text(_currentVerb.french, style: const TextStyle(fontSize: 16)),
             const Divider(height: 20),
@@ -481,9 +507,16 @@ class _VerbQuizPageState extends State<VerbQuizPage>
                 ),
               ),
             const Divider(height: 16),
-            Text(
-              _targetForm.example.japanese,
-              style: const TextStyle(fontSize: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _targetForm.example.japanese,
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                ),
+                _buildSpeakButton(_targetForm.example.japanese),
+              ],
             ),
             Text(
               _targetForm.example.romanji,
