@@ -71,7 +71,45 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
-/// Onglets en « pilule » : blanc, onglet actif en dégradé bleu.
+/// Vagues seigaiha estompées dans un coin bas (droit par défaut).
+class _WaveCorner extends StatelessWidget {
+  const _WaveCorner({
+    required this.width,
+    required this.height,
+    this.left = false,
+    this.opacity = 0.5,
+  });
+
+  final double width;
+  final double height;
+  final bool left;
+  final double opacity;
+
+  @override
+  Widget build(BuildContext context) {
+    final waves = FadedCorner(
+      child: Opacity(
+        opacity: opacity,
+        child: SeigaihaPattern(
+          width: width,
+          height: height,
+          color: const Color(0xFF8CC6F0),
+          fill: const Color(0xFFEDF5FD),
+          radius: height / 3.4,
+        ),
+      ),
+    );
+    return Positioned(
+      bottom: 0,
+      left: left ? 0 : null,
+      right: left ? null : 0,
+      child: left ? Transform.flip(flipX: true, child: waves) : waves,
+    );
+  }
+}
+
+/// Onglets en « pilule » givrée : vagues dans les coins, onglet actif en
+/// dégradé bleu ciel.
 class PillTabBar extends StatelessWidget {
   const PillTabBar({super.key, required this.labels, this.controller});
 
@@ -80,39 +118,129 @@ class PillTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final shape = BorderRadius.circular(30);
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      padding: const EdgeInsets.all(4),
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.border),
-        boxShadow: AppColors.softShadow,
+        gradient: AppColors.frostGradient,
+        borderRadius: shape,
+        border: Border.all(color: const Color(0xFFD5E6F7), width: 1.2),
+        boxShadow: AppColors.glowShadow,
       ),
-      child: TabBar(
-        controller: controller,
-        tabs: [for (final label in labels) Tab(text: label, height: 34)],
-        indicator: BoxDecoration(
-          gradient: AppColors.primaryGradient,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.3),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
+      child: ClipRRect(
+        borderRadius: shape,
+        child: Stack(
+          children: [
+            const _WaveCorner(width: 96, height: 34),
+            if (labels.length > 2)
+              const _WaveCorner(width: 80, height: 28, left: true),
+            Padding(
+              padding: const EdgeInsets.all(4),
+              child: TabBar(
+                controller: controller,
+                tabs: [
+                  for (final label in labels) Tab(text: label, height: 42),
+                ],
+                indicator: BoxDecoration(
+                  gradient: AppColors.pillGradient,
+                  borderRadius: BorderRadius.circular(26),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF1483CC).withValues(alpha: 0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                indicatorSize: TabBarIndicatorSize.tab,
+                dividerColor: Colors.transparent,
+                labelColor: Colors.white,
+                unselectedLabelColor: AppColors.navy,
+                labelStyle: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 16,
+                ),
+                unselectedLabelStyle: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+                splashBorderRadius: BorderRadius.circular(26),
+              ),
             ),
           ],
         ),
-        indicatorSize: TabBarIndicatorSize.tab,
-        dividerColor: Colors.transparent,
-        labelColor: Colors.white,
-        unselectedLabelColor: AppColors.navy,
-        labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-        unselectedLabelStyle: const TextStyle(
-          fontWeight: FontWeight.w500,
-          fontSize: 14,
+      ),
+    );
+  }
+}
+
+/// Bouton d'action en pilule givrée bleu clair (Voir la réponse, Suivant) :
+/// texte navy, icône optionnelle à droite, vagues en bas à droite.
+/// Estompé quand `onPressed` est null.
+class FrostButton extends StatelessWidget {
+  const FrostButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null;
+    final shape = BorderRadius.circular(30);
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 200),
+      opacity: enabled ? 1 : 0.5,
+      child: Container(
+        height: 58,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFF1F8FF), Color(0xFFD7EAFB)],
+          ),
+          borderRadius: shape,
+          border: Border.all(color: const Color(0xFFC9E0F6), width: 1.2),
+          boxShadow: enabled ? AppColors.glowShadow : null,
         ),
-        splashBorderRadius: BorderRadius.circular(20),
+        child: ClipRRect(
+          borderRadius: shape,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              const _WaveCorner(width: 120, height: 44, opacity: 0.7),
+              Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  borderRadius: shape,
+                  onTap: onPressed,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        label,
+                        style: const TextStyle(
+                          color: AppColors.navy,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      if (icon != null) ...[
+                        const SizedBox(width: 8),
+                        Icon(icon, color: AppColors.navy, size: 22),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -156,70 +284,6 @@ class SoftCard extends StatelessWidget {
           borderRadius: shape,
           onTap: onTap,
           child: Padding(padding: padding, child: child),
-        ),
-      ),
-    );
-  }
-}
-
-/// Grand bouton principal en dégradé bleu (Dévoiler, Suivant…).
-class PrimaryButton extends StatelessWidget {
-  const PrimaryButton({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    this.icon,
-  });
-
-  final String label;
-  final VoidCallback? onPressed;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = onPressed != null;
-    final shape = BorderRadius.circular(28);
-    return AnimatedOpacity(
-      duration: const Duration(milliseconds: 200),
-      opacity: enabled ? 1 : 0.45,
-      child: Container(
-        height: 54,
-        decoration: BoxDecoration(
-          gradient: AppColors.primaryGradient,
-          borderRadius: shape,
-          boxShadow: enabled
-              ? [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.35),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: shape,
-            onTap: onPressed,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, color: Colors.white, size: 22),
-                  const SizedBox(width: 10),
-                ],
-                Text(
-                  label,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );

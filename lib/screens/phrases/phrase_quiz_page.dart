@@ -348,9 +348,8 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
                 onSuccess: () => _recordAnswerResult(true),
               )
             else
-              PrimaryButton(
-                label: 'Dévoiler',
-                icon: Icons.visibility_outlined,
+              FrostButton(
+                label: 'Voir la réponse',
                 onPressed: () => setState(() => _answerVisible = true),
               ),
           ],

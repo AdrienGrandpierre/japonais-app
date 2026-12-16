@@ -8,7 +8,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/reading_word_views.dart';
 import '../../widgets/ui_kit.dart';
 
-/// Normal : « de tête », le mot en grand → Dévoiler → Réussi / Raté.
+/// Normal : « de tête », le mot en grand → Voir la réponse → Réussi / Raté.
 /// Seul mode qui met à jour le score.
 class ReadingRecallPage extends StatefulWidget {
   const ReadingRecallPage({
@@ -130,9 +130,8 @@ class _ReadingRecallPageState extends State<ReadingRecallPage>
                 onSuccess: () => _recordAnswer(true),
               )
             else
-              PrimaryButton(
-                label: 'Dévoiler',
-                icon: Icons.visibility_outlined,
+              FrostButton(
+                label: 'Voir la réponse',
                 onPressed: () => setState(() => _answerVisible = true),
               ),
           ],

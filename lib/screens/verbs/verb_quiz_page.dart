@@ -592,7 +592,7 @@ class _VerbQuizPageState extends State<VerbQuizPage>
               ),
             ),
             const SizedBox(height: 12),
-            PrimaryButton(
+            FrostButton(
               label: 'Suivant',
               icon: Icons.arrow_forward_rounded,
               onPressed: _answered ? _nextQuestion : null,

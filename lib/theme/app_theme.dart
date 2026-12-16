@@ -29,6 +29,29 @@ abstract final class AppColors {
     colors: [primaryLight, primary],
   );
 
+  /// Onglet actif des sélecteurs en pilule (bleu ciel → bleu océan).
+  static const pillGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF5DBBEB), Color(0xFF1483CC)],
+  );
+
+  /// Fond « verre givré » des sélecteurs et du bouton Voir la réponse.
+  static const frostGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFFBFDFF), Color(0xFFEAF3FC)],
+  );
+
+  /// Halo bleu léger autour des éléments « givrés ».
+  static List<BoxShadow> get glowShadow => [
+    BoxShadow(
+      color: primaryLight.withValues(alpha: 0.16),
+      blurRadius: 14,
+      offset: const Offset(0, 3),
+    ),
+  ];
+
   static List<BoxShadow> get softShadow => [
     BoxShadow(
       color: primary.withValues(alpha: 0.08),

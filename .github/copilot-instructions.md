@@ -46,7 +46,7 @@ lib/
 │       └── verb_quiz_page.dart    # QCM sur les conjugaisons (une instance par difficulté)
 └── widgets/
     ├── decorations.dart   # Décors dessinés en CustomPainter (pas d'images) : SakuraBranch, SeigaihaPattern, FujiLandscape, Pagoda, Torii
-    ├── ui_kit.dart        # Composants partagés : SectionHeader, PillTabBar, SoftCard, PrimaryButton, ResultButtons, SpeakButton, ScoreRing,
+    ├── ui_kit.dart        # Composants partagés : SectionHeader, PillTabBar, SoftCard, FrostButton, ResultButtons, SpeakButton, ScoreRing,
     │                      #   ChoiceCard (+ ChoiceState), PromptCard (+ PromptTint), FadedCorner, InfoBlock, ModeSelector, SearchField, CategoryTitle, FeedbackBox
     ├── phrase_card.dart   # Ligne de liste (ScoreRing, écoute, chevron qui déplie contexte/dialogue) + PhraseDialogView
     └── reading_word_views.dart  # ReadingPrompt (mot en grand) + ReadingAnswer (correction) + readingCategoryStyle (icône/couleur par catégorie)
@@ -72,7 +72,7 @@ lib/
 
 ## Logique du quiz de phrases (PhraseQuizPage)
 - **3 modes** (`ModeSelector` : FR → JP / JP → FR / Mixte) : Français→Japonais, Japonais→Français, Mixte
-- **Affichage** : `PromptCard` (« Comment dit-on en japonais ? » / « Que veut dire cette phrase ? ») + « Dévoiler » ; une fois dévoilé : rappel de la question, carte réponse (japonais, romanji, écoute, Contexte, Dialogue) et `ResultButtons`
+- **Affichage** : `PromptCard` (« Comment dit-on en japonais ? » / « Que veut dire cette phrase ? ») + « Voir la réponse » (`FrostButton`) ; une fois dévoilé : rappel de la question, carte réponse (japonais, romanji, écoute, Contexte, Dialogue) et `ResultButtons`
 - **Score** : chaque phrase a un score de -5 à +5 (persisté dans SharedPreferences sous la clé `phrasePerformance` via `PerformanceRepository`), détenu par `MainShell` et partagé avec l'Accueil, le Quiz et la Liste
 - **Sélection pondérée** : poids = `(5 - score).clamp(1, 10)` — les phrases mal maîtrisées apparaissent plus souvent
 - **Clé unique phrase** : `"$japanese|$romanji|$french"`
@@ -86,7 +86,7 @@ lib/
 - Raccourcis « S'entraîner » vers chaque module (générés depuis `AppSection`, sous-titre et couleurs dans `HomePage._sectionStyle`)
 
 ## Logique du quiz de verbes (VerbQuizPage)
-- **Format** : QCM à 4 choix (japonais + romanji) ; la difficulté est choisie via les onglets de l'AppBar (`VerbDifficulty.label`, Normal par défaut) ; contenu scrollable, bouton « Suivant » (`PrimaryButton`) fixé en bas, désactivé tant qu'on n'a pas répondu
+- **Format** : QCM à 4 choix (japonais + romanji) ; la difficulté est choisie via les onglets de l'AppBar (`VerbDifficulty.label`, Normal par défaut) ; contenu scrollable, bouton « Suivant » (`FrostButton`) fixé en bas, désactivé tant qu'on n'a pas répondu
 - **Facile** : « Comment dit-on... » + infinitif français (ex: "Venir"), carte décorée d'un torii → trouver le verbe brut parmi 4 verbes ; la correction montre les formes courantes (`_commonForms` : passé poli, négatif poli, progressif, vouloir)
 - **Normal** (défaut) : verbe en petit (japonais + romanji sur la même ligne, français en dessous) + phrase conjuguée en français en grand (sans « (poli) »/« (familier) ») + chips forme et registre coloré (poli bleu, familier orange, neutre masqué) → distracteurs pris d'abord dans la même famille de formes (`_formFamilies` : passé/négatif poli/familier, formes en -te, vouloir/potentiel/impératif)
 - **Difficile** : phrase conjuguée en français + chips forme/registre seulement → 4 verbes différents à la même forme
@@ -98,7 +98,7 @@ lib/
 - **Objectif** : reconnaître d'un coup d'œil les kanji et mots vus partout au Japon (panneaux, gares, magasins, menus)
 - **Onglets** : Facile / Normal / Liste ; mot affiché en grand (`ReadingPrompt`) ; correction commune (`ReadingAnswer` : romanji, français, « Où on le voit », bouton écouter)
 - **Facile** : QCM, mot → 4 sens en français, distracteurs pris d'abord dans la même catégorie (sans doublon de sens) ; pas de lecture audio automatique ; bouton « Suivant » fixé en bas ; ne met pas à jour le score
-- **Normal** : de tête, mot seul → « Dévoiler » → Réussi / Raté ; sélection pondérée (même formule que les phrases, jamais deux fois le même mot d'affilée)
+- **Normal** : de tête, mot seul → « Voir la réponse » (`FrostButton`) → Réussi / Raté ; sélection pondérée (même formule que les phrases, jamais deux fois le même mot d'affilée)
 - **Liste** : recherche (français, romanji, japonais), groupée par catégorie, tuile icône de catégorie (`readingCategoryStyle`) + mot + romanji + sens + contexte + TTS + `ScoreRing`
 - **Score** : même série -5 à +5 que les phrases, mis à jour uniquement en Normal, persisté sous `readingPerformance` (`PerformanceRepository.reading`) ; clé unique `"$japanese|$romanji"`
 
@@ -112,7 +112,7 @@ lib/
 - Pas de tiroir, pas de navigation nommée, pas de `Navigator.push` entre modules
 
 ## Design (UI)
-- Inspiré d'un moodboard « Japon doux » : fond bleu ciel (`AppColors.background`), cartes blanches arrondies (18–22) à ombre douce, texte navy, bouton principal en dégradé bleu, Raté/Réussi en pilules rouge/verte claires
+- Inspiré d'un moodboard « Japon doux » : fond bleu ciel (`AppColors.background`), cartes blanches arrondies (18–22) à ombre douce, texte navy, onglets `PillTabBar` et boutons d'action `FrostButton` (Voir la réponse, Suivant) en pilule « givrée » (`AppColors.frostGradient`, `glowShadow`) avec vagues dans les coins, Raté/Réussi en pilules rouge/verte claires
 - Décors japonais dessinés (`widgets/decorations.dart`) : sakura dans les en-têtes et les cartes de question, vagues seigaiha estompées (`FadedCorner`), Fuji + pagode sur l'Accueil, torii en Verbes › Facile
 - Toujours réutiliser `AppColors` et les composants de `ui_kit.dart` plutôt que des couleurs / widgets Material bruts
 - Score affiché en anneau (`ScoreRing`) : % = série de réussites × 20, rouge avec « ! » si score négatif

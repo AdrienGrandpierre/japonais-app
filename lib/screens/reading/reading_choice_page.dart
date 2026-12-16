@@ -174,7 +174,7 @@ class _ReadingChoicePageState extends State<ReadingChoicePage>
               ),
             ),
             const SizedBox(height: 12),
-            PrimaryButton(
+            FrostButton(
               label: 'Suivant',
               icon: Icons.arrow_forward_rounded,
               onPressed: _answered ? _nextQuestion : null,
