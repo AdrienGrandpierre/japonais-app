@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
-import '../../enums/quiz_mode.dart';
+import '../../enums/verb_difficulty.dart';
 import '../../models/verb.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/decorations.dart';

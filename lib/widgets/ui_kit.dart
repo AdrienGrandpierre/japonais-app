@@ -800,65 +800,6 @@ class InfoBlock extends StatelessWidget {
   }
 }
 
-/// Sélecteur à boutons égaux (modes du quiz de phrases).
-class ModeSelector<T> extends StatelessWidget {
-  const ModeSelector({
-    super.key,
-    required this.values,
-    required this.selected,
-    required this.labelOf,
-    required this.onChanged,
-  });
-
-  final List<T> values;
-  final T selected;
-  final String Function(T) labelOf;
-  final ValueChanged<T> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        for (final (i, value) in values.indexed) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(child: _modeButton(value, value == selected)),
-        ],
-      ],
-    );
-  }
-
-  Widget _modeButton(T value, bool active) {
-    final shape = BorderRadius.circular(14);
-    return Material(
-      color: active ? AppColors.primarySoft : Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: shape,
-        side: BorderSide(
-          color: active ? AppColors.primary : AppColors.border,
-          width: active ? 1.5 : 1,
-        ),
-      ),
-      child: InkWell(
-        borderRadius: shape,
-        onTap: () => onChanged(value),
-        child: SizedBox(
-          height: 40,
-          child: Center(
-            child: Text(
-              labelOf(value),
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                color: active ? AppColors.primary : AppColors.navy,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Champ de recherche arrondi, avec un bouton optionnel à droite.
 class SearchField extends StatelessWidget {
   const SearchField({

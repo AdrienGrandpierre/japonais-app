@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/verb_repository.dart';
-import '../../enums/quiz_mode.dart';
+import '../../enums/verb_difficulty.dart';
 import '../../models/verb.dart';
 import '../../widgets/ui_kit.dart';
 import 'verb_quiz_page.dart';

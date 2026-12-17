@@ -1,5 +1,3 @@
-enum QuizMode { mix, frenchToJapanese, japaneseToFrench }
-
 enum VerbDifficulty {
   easy('Facile'),
   normal('Normal'),
