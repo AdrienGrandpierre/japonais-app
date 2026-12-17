@@ -29,15 +29,31 @@ class HomePage extends StatelessWidget {
       for (final word in readingWords) readingPerformance[word.key] ?? 0,
     ];
 
-    return ListView(
-      padding: EdgeInsets.zero,
-      children: [
-        const _HomeHeader(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-          child: _ProgressCard(
-            phraseScores: phraseScores,
-            readingScores: readingScores,
+    // Le paysage remplit l'espace restant, collé en bas (défile si l'écran est petit).
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            children: [
+              const _HomeHeader(),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _ProgressCard(
+                  phraseScores: phraseScores,
+                  readingScores: readingScores,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SliverFillRemaining(
+          hasScrollBody: false,
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: HomeLandscape(),
+            ),
           ),
         ),
       ],
@@ -45,7 +61,7 @@ class HomePage extends StatelessWidget {
   }
 }
 
-/// Bandeau : logo, salutation, Fuji, pagode et sakura.
+/// Bandeau : logo, salutation et branche de sakura.
 class _HomeHeader extends StatelessWidget {
   const _HomeHeader();
 
@@ -53,7 +69,7 @@ class _HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
     return Container(
-      height: 200 + topInset,
+      height: 180 + topInset,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -64,24 +80,14 @@ class _HomeHeader extends StatelessWidget {
       child: Stack(
         children: [
           Positioned(
-            right: 30,
-            top: topInset + 34,
-            child: const FujiLandscape(width: 190, height: 110),
-          ),
-          Positioned(
-            right: 8,
-            top: topInset + 58,
-            child: const Pagoda(width: 66, height: 104),
-          ),
-          Positioned(
             right: -6,
             top: topInset,
-            child: const SakuraBranch(width: 150, height: 66),
+            child: const SakuraBranch(width: 210, height: 92),
           ),
           Positioned(
             left: 20,
             top: topInset + 14,
-            right: 150,
+            right: 20,
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

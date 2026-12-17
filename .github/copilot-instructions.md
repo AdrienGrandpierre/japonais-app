@@ -30,7 +30,7 @@ lib/
 │   └── verb.dart          # Modèles Verb, VerbForm, VerbFormExample
 ├── screens/
 │   ├── main_shell.dart    # Racine : NavigationBar + IndexedStack, charge phrases, mots de lecture + scores une seule fois
-│   ├── home_page.dart     # Accueil : bandeau (Fuji/pagode/sakura), « Ma progression » (anneaux)
+│   ├── home_page.dart     # Accueil : bandeau (logo, salutation, sakura), « Ma progression » (anneaux), paysage `HomeLandscape` collé en bas
 │   ├── phrases/
 │   │   ├── phrases_section.dart   # SectionHeader + PillTabBar Quiz / Liste
 │   │   ├── phrase_quiz_page.dart  # Onglet Quiz (sélection pondérée, TTS, modes)
@@ -46,7 +46,7 @@ lib/
 │       ├── verbs_section.dart     # Charge verbs.json, SectionHeader + PillTabBar Facile / Normal / Difficile
 │       └── verb_quiz_page.dart    # QCM sur les conjugaisons (une instance par difficulté)
 └── widgets/
-    ├── decorations.dart   # Décors dessinés en CustomPainter (pas d'images) : SakuraBranch, SeigaihaPattern, FujiLandscape, Pagoda, Torii
+    ├── decorations.dart   # Décors dessinés en CustomPainter (pas d'images) : SakuraBranch, SeigaihaPattern, FujiLandscape, Pagoda, Torii, HomeLandscape (Fuji + lac avec reflet + colline à pagode + chemin, carré pleine largeur)
     ├── ui_kit.dart        # Composants partagés : SectionHeader, WaveCorner (vagues de coin teintables), PillTabBar, SoftCard, WaveCard (carte de liste à vagues, rose + sakura si dépliée), FrostButton, ResultButtons, SpeakButton, ScoreRing,
     │                      #   ChoiceCard (+ ChoiceState), PromptCard (bleue, décor optionnel), FadedCorner, InfoBlock, SearchField, CategoryTitle, FeedbackBox
     ├── phrase_card.dart   # Ligne de liste en WaveCard (ScoreRing, écoute, chevron qui déplie contexte/dialogue) + PhraseDialogView
@@ -117,7 +117,7 @@ lib/
 
 ## Design (UI)
 - Inspiré d'un moodboard « Japon doux » : fond bleu ciel (`AppColors.background`), cartes blanches arrondies (18–22) à ombre douce, texte navy, onglets `PillTabBar` et boutons d'action `FrostButton` (Voir la réponse, Suivant) en pilule « givrée » (`AppColors.frostGradient`, `glowShadow`) avec vagues dans les coins, Raté/Réussi en pilules rouge/verte claires
-- Décors japonais dessinés (`widgets/decorations.dart`) : sakura + vagues dans les en-têtes, sakura dans les cartes de question, vagues dans les cartes de liste (`WaveCard`), vagues seigaiha estompées (`FadedCorner`), Fuji + pagode sur l'Accueil, torii (placement fixe, jamais aléatoire) sur les questions « Comment dit-on… ? » (Phrases › Quiz, Verbes › Facile) ; pas de bloc rose dans les quiz/réponses (le rose est réservé à la phrase dépliée de la liste)
+- Décors japonais dessinés (`widgets/decorations.dart`) : sakura + vagues dans les en-têtes, sakura dans les cartes de question, vagues dans les cartes de liste (`WaveCard`), vagues seigaiha estompées (`FadedCorner`), paysage Fuji / lac / pagode / chemin en bas de l'Accueil (`SliverFillRemaining`, défile sur petit écran), torii (placement fixe, jamais aléatoire) sur les questions « Comment dit-on… ? » (Phrases › Quiz, Verbes › Facile) ; pas de bloc rose dans les quiz/réponses (le rose est réservé à la phrase dépliée de la liste)
 - Toujours réutiliser `AppColors` et les composants de `ui_kit.dart` plutôt que des couleurs / widgets Material bruts
 - Score affiché en anneau (`ScoreRing`) : % = série de réussites × 20, rouge avec « ! » si score négatif
 
