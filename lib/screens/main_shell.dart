@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 import 'home_page.dart';
 import 'phrases/phrases_section.dart';
 import 'reading/reading_section.dart';
+import 'settings/settings_page.dart';
 import 'verbs/verbs_section.dart';
 
 /// Racine de l'app : barre de navigation en bas + un écran par module.
@@ -104,11 +105,6 @@ class _MainShellState extends State<MainShell> {
         key,
         correct,
       ),
-      onReset: () => _resetScores(
-        PerformanceRepository.phrases,
-        _performance,
-        _phrases.map((p) => p.key),
-      ),
       onBack: _goHome,
     ),
     AppSection.verbs => VerbsSection(onBack: _goHome),
@@ -121,7 +117,15 @@ class _MainShellState extends State<MainShell> {
         key,
         correct,
       ),
-      onReset: () => _resetScores(
+      onBack: _goHome,
+    ),
+    AppSection.settings => SettingsPage(
+      onResetPhrases: () => _resetScores(
+        PerformanceRepository.phrases,
+        _performance,
+        _phrases.map((p) => p.key),
+      ),
+      onResetReading: () => _resetScores(
         PerformanceRepository.reading,
         _readingPerformance,
         _readingWords.map((w) => w.key),

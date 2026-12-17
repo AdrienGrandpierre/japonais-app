@@ -5,7 +5,8 @@ enum AppSection {
   home('Accueil', Icons.home_outlined, Icons.home),
   phrases('Phrases', Icons.chat_bubble_outline, Icons.chat_bubble),
   verbs('Verbes', Icons.translate_outlined, Icons.translate),
-  reading('Lecture', Icons.signpost_outlined, Icons.signpost);
+  reading('Lecture', Icons.signpost_outlined, Icons.signpost),
+  settings('Paramètres', Icons.settings_outlined, Icons.settings);
 
   const AppSection(this.label, this.icon, this.selectedIcon);
 

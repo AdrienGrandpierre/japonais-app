@@ -12,14 +12,12 @@ class ReadingSection extends StatelessWidget {
     required this.words,
     required this.performance,
     required this.onResult,
-    required this.onReset,
     required this.onBack,
   });
 
   final List<ReadingWord> words;
   final Map<String, int> performance;
   final void Function(String key, bool correct) onResult;
-  final VoidCallback onReset;
   final VoidCallback onBack;
 
   @override
@@ -29,24 +27,7 @@ class ReadingSection extends StatelessWidget {
       child: Scaffold(
         body: Column(
           children: [
-            SectionHeader(
-              title: 'Lecture',
-              onBack: onBack,
-              actions: [
-                IconButton(
-                  tooltip: 'Réinitialiser les scores',
-                  icon: const Icon(Icons.refresh),
-                  onPressed: () {
-                    onReset();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Scores de lecture réinitialisés.'),
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
+            SectionHeader(title: 'Lecture', onBack: onBack),
             const PillTabBar(labels: ['Facile', 'Normal', 'Liste']),
             Expanded(
               child: TabBarView(

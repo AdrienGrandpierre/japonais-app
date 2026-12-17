@@ -11,14 +11,12 @@ class PhrasesSection extends StatefulWidget {
     required this.phrases,
     required this.performance,
     required this.onResult,
-    required this.onReset,
     required this.onBack,
   });
 
   final List<Phrase> phrases;
   final Map<String, int> performance;
   final void Function(String key, bool correct) onResult;
-  final VoidCallback onReset;
   final VoidCallback onBack;
 
   @override
@@ -38,29 +36,12 @@ class _PhrasesSectionState extends State<PhrasesSection>
     super.dispose();
   }
 
-  void _reset() {
-    widget.onReset();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Scores de quiz réinitialisés.')),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Column(
         children: [
-          SectionHeader(
-            title: 'Phrases',
-            onBack: widget.onBack,
-            actions: [
-              IconButton(
-                tooltip: 'Réinitialiser les scores',
-                icon: const Icon(Icons.refresh),
-                onPressed: _reset,
-              ),
-            ],
-          ),
+          SectionHeader(title: 'Phrases', onBack: widget.onBack),
           PillTabBar(
             controller: _tabController,
             labels: const ['Quiz', 'Liste'],

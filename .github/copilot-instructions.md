@@ -20,7 +20,7 @@ lib/
 │   ├── reading_repository.dart   # Charge reading.json depuis les assets
 │   └── verb_repository.dart      # Charge verbs.json depuis les assets
 ├── enums/
-│   ├── app_section.dart   # AppSection {home, phrases, verbs, reading} (label + icônes des onglets)
+│   ├── app_section.dart   # AppSection {home, phrases, verbs, reading, settings} (label + icônes des onglets)
 │   └── verb_difficulty.dart  # VerbDifficulty {easy, normal, hard} (+ label)
 ├── theme/
 │   └── app_theme.dart     # AppColors (palette bleu ciel / navy / sakura, dégradé primaire, ombre douce) + buildAppTheme()
@@ -32,14 +32,16 @@ lib/
 │   ├── main_shell.dart    # Racine : NavigationBar + IndexedStack, charge phrases, mots de lecture + scores une seule fois
 │   ├── home_page.dart     # Accueil : bandeau (Fuji/pagode/sakura), « Ma progression » (anneaux)
 │   ├── phrases/
-│   │   ├── phrases_section.dart   # SectionHeader + PillTabBar Quiz / Liste, bouton reset des scores
+│   │   ├── phrases_section.dart   # SectionHeader + PillTabBar Quiz / Liste
 │   │   ├── phrase_quiz_page.dart  # Onglet Quiz (sélection pondérée, TTS, modes)
 │   │   └── phrase_list_page.dart  # Onglet Liste (recherche, saut par catégorie, scores)
 │   ├── reading/
-│   │   ├── reading_section.dart     # SectionHeader + PillTabBar Facile / Normal / Liste, bouton reset des scores
+│   │   ├── reading_section.dart     # SectionHeader + PillTabBar Facile / Normal / Liste
 │   │   ├── reading_choice_page.dart # Onglet Facile (QCM sur le sens)
 │   │   ├── reading_recall_page.dart # Onglet Normal (de tête, met à jour le score)
 │   │   └── reading_list_page.dart   # Onglet Liste (recherche, groupé par catégorie, scores)
+│   ├── settings/
+│   │   └── settings_page.dart     # Paramètres : lignes « Réinitialiser le quiz … » + popup de confirmation Oui / Non
 │   └── verbs/
 │       ├── verbs_section.dart     # Charge verbs.json, SectionHeader + PillTabBar Facile / Normal / Difficile
 │       └── verb_quiz_page.dart    # QCM sur les conjugaisons (une instance par difficulté)
@@ -100,13 +102,17 @@ lib/
 - **Liste** : recherche (français, romanji, japonais), groupée par catégorie, tuile icône de catégorie (`readingCategoryStyle`) + mot + romanji + sens + contexte + TTS + `ScoreRing`
 - **Score** : même série -5 à +5 que les phrases, mis à jour uniquement en Normal, persisté sous `readingPerformance` (`PerformanceRepository.reading`) ; clé unique `"$japanese|$romanji"`
 
+## Paramètres (SettingsPage)
+- Section « Progression » : une ligne par quiz avec score (« Réinitialiser le quiz Phrases », « Réinitialiser le quiz Lecture ») → `AlertDialog` Oui / Non → si Oui, remise à zéro via `MainShell._resetScores` + SnackBar
+- Seul endroit où l'on réinitialise les scores (plus de bouton reset dans les en-têtes des modules)
+
 ## Navigation
 - **MainShell** : `NavigationBar` en bas + `IndexedStack` (l'état de chaque onglet est conservé)
-- **Onglets** (`AppSection`) : Accueil (défaut) / Phrases / Verbes / Lecture
+- **Onglets** (`AppSection`) : Accueil (défaut) / Phrases / Verbes / Lecture / Paramètres
 - **Bouton retour** : `PopScope` dans MainShell → revient à l'Accueil depuis un autre onglet, ne quitte l'app que depuis l'Accueil
 - **En-tête des modules** (`SectionHeader`) : flèche retour (`onBack` → Accueil, passé par MainShell), titre, actions, branche de sakura
 - **Phrases** : `PillTabBar` Quiz / Liste ; **Verbes** : `PillTabBar` Facile / Normal / Difficile ; **Lecture** : `PillTabBar` Facile / Normal / Liste (TabBar stylée en pilule, `AutomaticKeepAliveClientMixin` sur les onglets)
-- **Ajouter un module** : nouvelle valeur dans `AppSection` + cas dans `MainShell._buildSection` ; max 5 onglets
+- **Ajouter un module** : nouvelle valeur dans `AppSection` + cas dans `MainShell._buildSection` ; max 5 onglets (déjà atteint : il faudra déplacer Paramètres, ex. icône sur l'Accueil)
 - Pas de tiroir, pas de navigation nommée, pas de `Navigator.push` entre modules
 
 ## Design (UI)
