@@ -16,15 +16,11 @@ class PhraseQuizPage extends StatefulWidget {
     required this.phrases,
     required this.performance,
     required this.onResult,
-    required this.revisionRequest,
   });
 
   final List<Phrase> phrases;
   final Map<String, int> performance;
   final void Function(String key, bool correct) onResult;
-
-  /// Incrémenté par l'Accueil pour relancer le quiz en Français → Japonais.
-  final int revisionRequest;
 
   @override
   State<PhraseQuizPage> createState() => _PhraseQuizPageState();
@@ -54,16 +50,6 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
     super.initState();
     _initTts();
     if (widget.phrases.isNotEmpty) _nextPhrase();
-  }
-
-  @override
-  void didUpdateWidget(PhraseQuizPage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.revisionRequest != widget.revisionRequest &&
-        widget.phrases.isNotEmpty) {
-      _mode = QuizMode.frenchToJapanese;
-      _nextPhrase();
-    }
   }
 
   @override

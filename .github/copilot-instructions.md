@@ -31,7 +31,7 @@ lib/
 │   └── verb.dart          # Modèles Verb, VerbForm, VerbFormExample
 ├── screens/
 │   ├── main_shell.dart    # Racine : NavigationBar + IndexedStack, charge phrases, mots de lecture + scores une seule fois
-│   ├── home_page.dart     # Accueil : bandeau (Fuji/pagode/sakura), « Ma progression » (anneaux), « Prêt à pratiquer ? », tuiles « S'entraîner »
+│   ├── home_page.dart     # Accueil : bandeau (Fuji/pagode/sakura), « Ma progression » (anneaux)
 │   ├── phrases/
 │   │   ├── phrases_section.dart   # SectionHeader + PillTabBar Quiz / Liste, bouton reset des scores
 │   │   ├── phrase_quiz_page.dart  # Onglet Quiz (sélection pondérée, TTS, modes)
@@ -80,10 +80,9 @@ lib/
 - TTS japonais (vitesse 0.45, pitch 1.0), à la demande : icône « Écouter » à droite du texte japonais (question ou réponse selon le mode) et de chaque ligne de dialogue
 
 ## Accueil (HomePage)
-- Carte « Réviser maintenant » : ouvre Phrases › Quiz en Français→Japonais (via `revisionRequest` incrémenté dans MainShell)
+- Bandeau + carte « Ma progression » uniquement : pas de raccourcis vers les modules (la `NavigationBar` du bas suffit)
 - Stats des phrases et de la lecture (`_ProgressCard`) : maîtrisées (score ≥ 4 = 4 réussites d'affilée), en cours, à revoir (score ≤ -2 = 2 ratés d'affilée)
 - Anneaux de progression = part des éléments maîtrisés ; « N à revoir » affiché sous l'anneau si > 0
-- Raccourcis « S'entraîner » vers chaque module (générés depuis `AppSection`) : tuiles pastel sans icône, titre navy, sous-titre, vagues teintées en bas à droite ; sous-titre et couleurs dans `HomePage._sectionStyle` (`_TileStyle`)
 
 ## Logique du quiz de verbes (VerbQuizPage)
 - **Format** : QCM à 4 choix (japonais + romanji) ; la difficulté est choisie via les onglets de l'AppBar (`VerbDifficulty.label`, Normal par défaut) ; contenu scrollable, bouton « Suivant » (`FrostButton`) fixé en bas, désactivé tant qu'on n'a pas répondu
@@ -108,12 +107,12 @@ lib/
 - **Bouton retour** : `PopScope` dans MainShell → revient à l'Accueil depuis un autre onglet, ne quitte l'app que depuis l'Accueil
 - **En-tête des modules** (`SectionHeader`) : flèche retour (`onBack` → Accueil, passé par MainShell), titre, actions, branche de sakura
 - **Phrases** : `PillTabBar` Quiz / Liste ; **Verbes** : `PillTabBar` Facile / Normal / Difficile ; **Lecture** : `PillTabBar` Facile / Normal / Liste (TabBar stylée en pilule, `AutomaticKeepAliveClientMixin` sur les onglets)
-- **Ajouter un module** : nouvelle valeur dans `AppSection` + cas dans `MainShell._buildSection` (+ sous-titre dans `HomePage`) ; max 5 onglets
+- **Ajouter un module** : nouvelle valeur dans `AppSection` + cas dans `MainShell._buildSection` ; max 5 onglets
 - Pas de tiroir, pas de navigation nommée, pas de `Navigator.push` entre modules
 
 ## Design (UI)
 - Inspiré d'un moodboard « Japon doux » : fond bleu ciel (`AppColors.background`), cartes blanches arrondies (18–22) à ombre douce, texte navy, onglets `PillTabBar` et boutons d'action `FrostButton` (Voir la réponse, Suivant) en pilule « givrée » (`AppColors.frostGradient`, `glowShadow`) avec vagues dans les coins, Raté/Réussi en pilules rouge/verte claires
-- Décors japonais dessinés (`widgets/decorations.dart`) : sakura + vagues dans les en-têtes, sakura dans les cartes de question, vagues dans les cartes de liste (`WaveCard`), vagues seigaiha estompées (`FadedCorner`), Fuji + pagode sur l'Accueil, torii (placement fixe, jamais aléatoire) sur les questions « Comment dit-on… ? » (Phrases › Quiz en FR→JP, Verbes › Facile) et sur « Prêt à pratiquer ? » ; pas de bloc rose dans les quiz/réponses (le rose est réservé à la phrase dépliée de la liste et aux tuiles de l'Accueil)
+- Décors japonais dessinés (`widgets/decorations.dart`) : sakura + vagues dans les en-têtes, sakura dans les cartes de question, vagues dans les cartes de liste (`WaveCard`), vagues seigaiha estompées (`FadedCorner`), Fuji + pagode sur l'Accueil, torii (placement fixe, jamais aléatoire) sur les questions « Comment dit-on… ? » (Phrases › Quiz en FR→JP, Verbes › Facile) ; pas de bloc rose dans les quiz/réponses (le rose est réservé à la phrase dépliée de la liste)
 - Toujours réutiliser `AppColors` et les composants de `ui_kit.dart` plutôt que des couleurs / widgets Material bruts
 - Score affiché en anneau (`ScoreRing`) : % = série de réussites × 20, rouge avec « ! » si score négatif
 

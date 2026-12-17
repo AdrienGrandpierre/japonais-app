@@ -12,7 +12,6 @@ class PhrasesSection extends StatefulWidget {
     required this.performance,
     required this.onResult,
     required this.onReset,
-    required this.revisionRequest,
     required this.onBack,
   });
 
@@ -20,7 +19,6 @@ class PhrasesSection extends StatefulWidget {
   final Map<String, int> performance;
   final void Function(String key, bool correct) onResult;
   final VoidCallback onReset;
-  final int revisionRequest;
   final VoidCallback onBack;
 
   @override
@@ -33,14 +31,6 @@ class _PhrasesSectionState extends State<PhrasesSection>
     length: 2,
     vsync: this,
   );
-
-  @override
-  void didUpdateWidget(PhrasesSection oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.revisionRequest != widget.revisionRequest) {
-      _tabController.animateTo(0);
-    }
-  }
 
   @override
   void dispose() {
@@ -83,7 +73,6 @@ class _PhrasesSectionState extends State<PhrasesSection>
                   phrases: widget.phrases,
                   performance: widget.performance,
                   onResult: widget.onResult,
-                  revisionRequest: widget.revisionRequest,
                 ),
                 PhraseListPage(
                   phrases: widget.phrases,

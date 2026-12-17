@@ -30,7 +30,6 @@ class _MainShellState extends State<MainShell> {
   final Map<String, int> _readingPerformance = {};
   bool _loading = true;
   AppSection _section = AppSection.home;
-  int _revisionRequest = 0;
 
   @override
   void initState() {
@@ -87,13 +86,6 @@ class _MainShellState extends State<MainShell> {
     repository.save(scores);
   }
 
-  void _startRevision() {
-    setState(() {
-      _section = AppSection.phrases;
-      _revisionRequest++;
-    });
-  }
-
   void _goHome() => setState(() => _section = AppSection.home);
 
   Widget _buildSection(AppSection section) => switch (section) {
@@ -102,8 +94,6 @@ class _MainShellState extends State<MainShell> {
       performance: _performance,
       readingWords: _readingWords,
       readingPerformance: _readingPerformance,
-      onStartRevision: _startRevision,
-      onOpenSection: (s) => setState(() => _section = s),
     ),
     AppSection.phrases => PhrasesSection(
       phrases: _phrases,
@@ -119,7 +109,6 @@ class _MainShellState extends State<MainShell> {
         _performance,
         _phrases.map((p) => p.key),
       ),
-      revisionRequest: _revisionRequest,
       onBack: _goHome,
     ),
     AppSection.verbs => VerbsSection(onBack: _goHome),
