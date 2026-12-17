@@ -37,9 +37,9 @@ class _PhraseCardState extends State<PhraseCard> {
     final phrase = widget.phrase;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: SoftCard(
-        radius: 18,
-        padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+      child: WaveCard(
+        highlighted: _expanded,
+        padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
         onTap: _hasDetails
             ? () => setState(() => _expanded = !_expanded)
             : null,
@@ -82,7 +82,13 @@ class _PhraseCardState extends State<PhraseCard> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                SpeakButton(onPressed: widget.onPlay),
+                SpeakButton(
+                  onPressed: widget.onPlay,
+                  background: _expanded
+                      ? const Color(0xFFFAD9E3)
+                      : AppColors.primarySoft,
+                  foreground: _expanded ? AppColors.navy : AppColors.primary,
+                ),
                 SizedBox(
                   width: 36,
                   child: _hasDetails
@@ -167,7 +173,8 @@ class PhraseDialogView extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
             decoration: BoxDecoration(
-              color: i.isEven ? AppColors.primarySoft : AppColors.sakuraSoft,
+              color: i.isEven ? AppColors.primarySoft : Colors.white,
+              border: Border.all(color: AppColors.border),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Row(

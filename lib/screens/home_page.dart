@@ -25,23 +25,36 @@ class HomePage extends StatelessWidget {
   final VoidCallback onStartRevision;
   final ValueChanged<AppSection> onOpenSection;
 
-  /// Sous-titre et couleurs (texte, fond) de chaque raccourci « S'entraîner ».
-  (String, Color, Color) _sectionStyle(AppSection section) => switch (section) {
-    AppSection.home => ('', AppColors.primary, AppColors.primarySoft),
-    AppSection.phrases => (
-      'Quiz et liste',
-      const Color(0xFFE0525F),
-      AppColors.sakuraSoft,
+  /// Sous-titre et couleurs de chaque raccourci « S'entraîner ».
+  _TileStyle _sectionStyle(AppSection section) => switch (section) {
+    AppSection.home => const _TileStyle(
+      subtitle: '',
+      top: Color(0xFFF1F7FF),
+      bottom: Color(0xFFDCEAFD),
+      border: Color(0xFFC5DBF6),
+      waves: Color(0xFF8DBDF0),
     ),
-    AppSection.verbs => (
-      'Conjugaisons',
-      AppColors.primary,
-      AppColors.primarySoft,
+    AppSection.phrases => const _TileStyle(
+      subtitle: 'Quiz et liste',
+      top: Color(0xFFFFF4F7),
+      bottom: Color(0xFFFDE3EA),
+      border: Color(0xFFF6CAD6),
+      waves: Color(0xFFF2A3B7),
     ),
-    AppSection.reading => (
-      'Mots et panneaux',
-      AppColors.orange,
-      AppColors.orangeSoft,
+    AppSection.verbs => const _TileStyle(
+      subtitle: 'Conjugaisons',
+      subtitleColor: AppColors.primary,
+      top: Color(0xFFF1F7FF),
+      bottom: Color(0xFFDCEAFD),
+      border: Color(0xFFC5DBF6),
+      waves: Color(0xFF8DBDF0),
+    ),
+    AppSection.reading => const _TileStyle(
+      subtitle: 'Mots et panneaux',
+      top: Color(0xFFFFF8EE),
+      bottom: Color(0xFFFDEBD3),
+      border: Color(0xFFF5D7AC),
+      waves: Color(0xFFEFC07C),
     ),
   };
 
@@ -167,7 +180,7 @@ class _HomeHeader extends StatelessWidget {
                 Text(
                   'Bonjour !',
                   style: TextStyle(
-                    fontSize: 19,
+                    fontSize: 18,
                     fontWeight: FontWeight.w800,
                     color: AppColors.navy,
                   ),
@@ -370,12 +383,35 @@ class _RevisionCard extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(width: 8),
+          const Torii(width: 46, height: 40),
         ],
       ),
     );
   }
 }
 
+class _TileStyle {
+  const _TileStyle({
+    required this.subtitle,
+    required this.top,
+    required this.bottom,
+    required this.border,
+    required this.waves,
+    this.subtitleColor = AppColors.navy,
+  });
+
+  final String subtitle;
+  final Color subtitleColor;
+
+  /// Dégradé du fond (haut-gauche → bas-droite).
+  final Color top;
+  final Color bottom;
+  final Color border;
+  final Color waves;
+}
+
+/// Raccourci pastel vers un module : titre, sous-titre, vagues dans le coin.
 class _ModuleTile extends StatelessWidget {
   const _ModuleTile({
     required this.section,
@@ -384,39 +420,78 @@ class _ModuleTile extends StatelessWidget {
   });
 
   final AppSection section;
-  final (String, Color, Color) style;
+  final _TileStyle style;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final (subtitle, color, background) = style;
-    return SoftCard(
-      onTap: onTap,
-      color: background,
-      borderColor: color.withValues(alpha: 0.15),
-      radius: 18,
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14),
-      child: Column(
-        children: [
-          Icon(section.selectedIcon, color: color, size: 28),
-          const SizedBox(height: 6),
-          Text(
-            section.label,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              color: color,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 11, color: AppColors.navy),
+    final shape = BorderRadius.circular(20);
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [style.top, style.bottom],
+        ),
+        borderRadius: shape,
+        border: Border.all(color: style.border, width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: style.waves.withValues(alpha: 0.18),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
+      ),
+      child: ClipRRect(
+        borderRadius: shape,
+        child: Stack(
+          children: [
+            WaveCorner(
+              width: 84,
+              height: 38,
+              opacity: 0.9,
+              color: style.waves,
+              fill: style.bottom,
+            ),
+            Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 22, 4, 28),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        section.label,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        style: const TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.navy,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        style.subtitle,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                          color: style.subtitleColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

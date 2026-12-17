@@ -26,6 +26,12 @@ class SectionHeader extends StatelessWidget {
         height: 64,
         child: Stack(
           children: [
+            const WaveCorner(
+              width: 280,
+              height: 50,
+              opacity: 0.5,
+              fill: AppColors.background,
+            ),
             const Positioned(
               right: -6,
               top: 0,
@@ -72,12 +78,16 @@ class SectionHeader extends StatelessWidget {
 }
 
 /// Vagues seigaiha estompées dans un coin bas (droit par défaut).
-class _WaveCorner extends StatelessWidget {
-  const _WaveCorner({
+/// À placer dans un Stack (renvoie un Positioned).
+class WaveCorner extends StatelessWidget {
+  const WaveCorner({
+    super.key,
     required this.width,
     required this.height,
     this.left = false,
     this.opacity = 0.5,
+    this.color = const Color(0xFF8CC6F0),
+    this.fill = const Color(0xFFEDF5FD),
   });
 
   final double width;
@@ -85,18 +95,31 @@ class _WaveCorner extends StatelessWidget {
   final bool left;
   final double opacity;
 
+  /// Couleur des arcs et couleur de fond sous le motif.
+  final Color color;
+  final Color fill;
+
   @override
   Widget build(BuildContext context) {
-    final waves = FadedCorner(
-      child: Opacity(
-        opacity: opacity,
-        child: SeigaihaPattern(
-          width: width,
-          height: height,
-          color: const Color(0xFF8CC6F0),
-          fill: const Color(0xFFEDF5FD),
-          radius: height / 3.4,
-        ),
+    // Fondu vertical en plus : évite un trait net en haut du motif.
+    final waves = ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (rect) => const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Colors.transparent, Colors.white],
+        stops: [0.15, 0.6],
+      ).createShader(rect),
+      // Fondu circulaire depuis le coin, à l'échelle de la largeur du motif.
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (rect) => RadialGradient(
+          center: Alignment.bottomRight,
+          radius: width / height,
+          colors: const [Colors.white, Colors.transparent],
+          stops: const [0.25, 1],
+        ).createShader(rect),
+        child: _pattern(),
       ),
     );
     return Positioned(
@@ -104,6 +127,19 @@ class _WaveCorner extends StatelessWidget {
       left: left ? 0 : null,
       right: left ? null : 0,
       child: left ? Transform.flip(flipX: true, child: waves) : waves,
+    );
+  }
+
+  Widget _pattern() {
+    return Opacity(
+      opacity: opacity,
+      child: SeigaihaPattern(
+        width: width,
+        height: height,
+        color: color,
+        fill: fill,
+        radius: height / 2.3,
+      ),
     );
   }
 }
@@ -131,9 +167,9 @@ class PillTabBar extends StatelessWidget {
         borderRadius: shape,
         child: Stack(
           children: [
-            const _WaveCorner(width: 96, height: 34),
+            const WaveCorner(width: 96, height: 34),
             if (labels.length > 2)
-              const _WaveCorner(width: 80, height: 28, left: true),
+              const WaveCorner(width: 80, height: 28, left: true),
             Padding(
               padding: const EdgeInsets.all(4),
               child: TabBar(
@@ -213,7 +249,7 @@ class FrostButton extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              const _WaveCorner(width: 120, height: 44, opacity: 0.7),
+              const WaveCorner(width: 120, height: 44, opacity: 0.7),
               Material(
                 type: MaterialType.transparency,
                 child: InkWell(
@@ -284,6 +320,83 @@ class SoftCard extends StatelessWidget {
           borderRadius: shape,
           onTap: onTap,
           child: Padding(padding: padding, child: child),
+        ),
+      ),
+    );
+  }
+}
+
+/// Carte de liste givrée avec vagues en bas à droite. En mode
+/// [highlighted] (élément déplié), elle passe en rose avec une branche de
+/// sakura en haut à droite.
+class WaveCard extends StatelessWidget {
+  const WaveCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(14),
+    this.highlighted = false,
+    this.onTap,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final bool highlighted;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = BorderRadius.circular(20);
+    final (top, bottom, border, waves) = highlighted
+        ? (
+            const Color(0xFFFFF6F9),
+            const Color(0xFFFCE4EC),
+            const Color(0xFFF6CFDA),
+            const Color(0xFFF0A9BC),
+          )
+        : (
+            Colors.white,
+            const Color(0xFFEDF4FC),
+            AppColors.border,
+            const Color(0xFF8CC6F0),
+          );
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [top, bottom],
+        ),
+        borderRadius: shape,
+        border: Border.all(color: border, width: 1.2),
+        boxShadow: AppColors.softShadow,
+      ),
+      child: ClipRRect(
+        borderRadius: shape,
+        child: Stack(
+          children: [
+            WaveCorner(
+              width: 170,
+              height: 46,
+              opacity: highlighted ? 0.85 : 0.7,
+              color: waves,
+              fill: bottom,
+            ),
+            if (highlighted)
+              const Positioned(
+                right: -4,
+                top: 0,
+                child: SakuraBranch(width: 120, height: 34),
+              ),
+            Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: shape,
+                onTap: onTap,
+                child: Padding(padding: padding, child: child),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -381,10 +494,18 @@ class _ResultButton extends StatelessWidget {
 
 /// Bouton rond « Écouter ».
 class SpeakButton extends StatelessWidget {
-  const SpeakButton({super.key, required this.onPressed, this.size = 40});
+  const SpeakButton({
+    super.key,
+    required this.onPressed,
+    this.size = 40,
+    this.background = AppColors.primarySoft,
+    this.foreground = AppColors.primary,
+  });
 
   final VoidCallback onPressed;
   final double size;
+  final Color background;
+  final Color foreground;
 
   @override
   Widget build(BuildContext context) {
@@ -394,8 +515,8 @@ class SpeakButton extends StatelessWidget {
         tooltip: 'Écouter',
         padding: EdgeInsets.zero,
         style: IconButton.styleFrom(
-          backgroundColor: AppColors.primarySoft,
-          foregroundColor: AppColors.primary,
+          backgroundColor: background,
+          foregroundColor: foreground,
         ),
         iconSize: size * 0.5,
         onPressed: onPressed,
@@ -544,20 +665,16 @@ class _StatusDot extends StatelessWidget {
   }
 }
 
-enum PromptTint { sakura, sky }
-
 /// Carte de question décorée : sakura en haut à gauche, vagues en bas à droite.
 class PromptCard extends StatelessWidget {
   const PromptCard({
     super.key,
     required this.child,
-    this.tint = PromptTint.sakura,
     this.minHeight = 150,
     this.extraDecoration,
   });
 
   final Widget child;
-  final PromptTint tint;
   final double minHeight;
 
   /// Décor supplémentaire en bas à droite (ex. torii).
@@ -565,10 +682,8 @@ class PromptCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (top, bottom) = switch (tint) {
-      PromptTint.sakura => (const Color(0xFFFDF1F4), const Color(0xFFF2F6FD)),
-      PromptTint.sky => (const Color(0xFFF7FAFE), const Color(0xFFE2EEFB)),
-    };
+    const top = Color(0xFFF7FAFE);
+    const bottom = Color(0xFFE2EEFB);
     return Container(
       constraints: BoxConstraints(minHeight: minHeight),
       decoration: BoxDecoration(

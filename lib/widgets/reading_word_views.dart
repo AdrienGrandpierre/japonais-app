@@ -13,7 +13,6 @@ class ReadingPrompt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PromptCard(
-      tint: PromptTint.sky,
       minHeight: 170,
       child: FittedBox(
         fit: BoxFit.scaleDown,

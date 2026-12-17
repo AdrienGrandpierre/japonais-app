@@ -6,6 +6,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import '../../enums/quiz_mode.dart';
 import '../../models/phrase.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/decorations.dart';
 import '../../widgets/phrase_card.dart';
 import '../../widgets/ui_kit.dart';
 
@@ -131,6 +132,10 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
   Widget _buildPrompt() {
     final phrase = _currentPhrase;
     return PromptCard(
+      // Torii sur les questions « Comment dit-on… ? » (comme Verbes › Facile).
+      extraDecoration: _isFrenchPrompt
+          ? const Torii(width: 52, height: 44)
+          : null,
       minHeight: 190,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -222,7 +227,7 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFFDF3F6), Colors.white],
+          colors: [Color(0xFFEFF5FD), Colors.white],
           stops: [0, 0.45],
         ),
         borderRadius: BorderRadius.circular(20),

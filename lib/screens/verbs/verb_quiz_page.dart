@@ -320,7 +320,6 @@ class _VerbQuizPageState extends State<VerbQuizPage>
     final easy = _difficulty == VerbDifficulty.easy;
     return PromptCard(
       minHeight: easy ? 130 : 150,
-      tint: easy ? PromptTint.sakura : PromptTint.sky,
       extraDecoration: easy ? const Torii(width: 52, height: 44) : null,
       child: Column(
         mainAxisSize: MainAxisSize.min,

@@ -53,8 +53,7 @@ class _ReadingListPageState extends State<ReadingListPage>
     final (icon, color) = readingCategoryStyle(word.category);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: SoftCard(
-        radius: 18,
+      child: WaveCard(
         padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
