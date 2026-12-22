@@ -46,11 +46,11 @@ lib/
 │       ├── verbs_section.dart     # Charge verbs.json, SectionHeader + PillTabBar Facile / Normal / Difficile
 │       └── verb_quiz_page.dart    # QCM sur les conjugaisons (une instance par difficulté)
 └── widgets/
-    ├── decorations.dart   # Décors dessinés en CustomPainter (pas d'images) : SakuraBranch, SeigaihaPattern, FujiLandscape, Pagoda, Torii, HomeLandscape (Fuji + lac avec reflet + colline à pagode + chemin, carré pleine largeur)
+    ├── decorations.dart   # Décors dessinés en CustomPainter (pas d'images) : SakuraBranch, SeigaihaPattern, FujiLandscape, Pagoda, Torii, OrigamiCrane, Chochin, Omamori, OmamoriCorner (omamori penché sur vagues), StoneLantern, GardenScene (jardin des Paramètres : étang, cerisier, lanterne), FadedCorner, HomeLandscape (Fuji + lac avec reflet + colline à pagode + chemin, carré pleine largeur)
     ├── ui_kit.dart        # Composants partagés : SectionHeader, WaveCorner (vagues de coin teintables), PillTabBar, SoftCard, WaveCard (carte de liste à vagues, rose + sakura si dépliée), FrostButton, ResultButtons, SpeakButton, ScoreRing,
-    │                      #   ChoiceCard (+ ChoiceState), PromptCard (bleue, décor optionnel), FadedCorner, InfoBlock, SearchField, CategoryTitle, FeedbackBox
+    │                      #   ChoiceCard (+ ChoiceState), PromptCard (bleue, décor optionnel), InfoBlock, SearchField, CategoryTitle, FeedbackBox
     ├── phrase_card.dart   # Ligne de liste en WaveCard (ScoreRing, écoute, chevron qui déplie contexte/dialogue) + PhraseDialogView
-    └── reading_word_views.dart  # ReadingPrompt (mot en grand) + ReadingAnswer (correction) + readingCategoryStyle (icône/couleur par catégorie)
+    └── reading_word_views.dart  # ReadingPrompt (mot en grand, chōchin suspendu) + ReadingAnswer (correction) + readingCategoryStyle (icône/couleur par catégorie)
 ```
 
 ## Données (assets/phrases.json)
@@ -73,7 +73,7 @@ lib/
 
 ## Logique du quiz de phrases (PhraseQuizPage)
 - **Un seul sens** : Français → Japonais (pas de sélecteur de mode, pas de JP → FR ni de mixte)
-- **Affichage** : `PromptCard` décorée d'un torii (« Comment dit-on en japonais ? » + phrase française) + « Voir la réponse » (`FrostButton`) ; une fois dévoilé : rappel de la phrase française, carte réponse (japonais, romanji, écoute, Contexte, Dialogue) et `ResultButtons`
+- **Affichage** : `PromptCard` décorée d'une grue en origami (« Comment dit-on en japonais ? » + phrase française) + « Voir la réponse » (`FrostButton`) ; une fois dévoilé : rappel de la phrase française, carte réponse (japonais, romanji, écoute, Contexte, Dialogue) et `ResultButtons`
 - **Score** : chaque phrase a un score de -5 à +5 (persisté dans SharedPreferences sous la clé `phrasePerformance` via `PerformanceRepository`), détenu par `MainShell` et partagé avec l'Accueil, le Quiz et la Liste
 - **Sélection pondérée** : poids = `(5 - score).clamp(1, 10)` — les phrases mal maîtrisées apparaissent plus souvent
 - **Clé unique phrase** : `"$japanese|$romanji|$french"`
@@ -97,14 +97,14 @@ lib/
 
 ## Module Lecture (reconnaissance visuelle)
 - **Objectif** : reconnaître d'un coup d'œil les kanji et mots vus partout au Japon (panneaux, gares, magasins, menus)
-- **Onglets** : Facile / Normal / Liste ; mot affiché en grand (`ReadingPrompt`) ; correction commune (`ReadingAnswer` : romanji, français, « Où on le voit », bouton écouter)
+- **Onglets** : Facile / Normal / Liste ; mot affiché en grand (`ReadingPrompt`, chōchin suspendu en haut à droite = « enseigne ») ; correction commune (`ReadingAnswer` : romanji, français, « Où on le voit », bouton écouter)
 - **Facile** : QCM, mot → 4 sens en français (après réponse, chaque choix passe en deux colonnes « mot | romanji + sens »), distracteurs pris d'abord dans la même catégorie (sans doublon de sens) ; pas de lecture audio automatique ; bouton « Suivant » fixé en bas ; ne met pas à jour le score
 - **Normal** : de tête, mot seul → « Voir la réponse » (`FrostButton`) → Réussi / Raté ; sélection pondérée (même formule que les phrases, jamais deux fois le même mot d'affilée)
 - **Liste** : recherche (français, romanji, japonais), groupée par catégorie, tuile icône de catégorie (`readingCategoryStyle`) + mot + romanji + sens + contexte + TTS + `ScoreRing`
 - **Score** : même série -5 à +5 que les phrases, mis à jour uniquement en Normal, persisté sous `readingPerformance` (`PerformanceRepository.reading`) ; clé unique `"$japanese|$romanji"`
 
 ## Paramètres (SettingsPage)
-- Section « Progression » : une ligne par quiz avec score (« Réinitialiser le quiz Phrases », « Réinitialiser le quiz Lecture ») → `AlertDialog` Oui / Non → si Oui, remise à zéro via `MainShell._resetScores` + SnackBar
+- Section « Progression » : une ligne par quiz avec score (« Réinitialiser le quiz Phrases », « Réinitialiser le quiz Lecture ») → `AlertDialog` Oui / Non → si Oui, remise à zéro via `MainShell._resetScores` + SnackBar ; petit jardin `GardenScene` (étang, pas japonais, cerisier, lanterne en pierre) collé en bas de l'écran
 - Seul endroit où l'on réinitialise les scores (plus de bouton reset dans les en-têtes des modules)
 
 ## Navigation
@@ -119,7 +119,7 @@ lib/
 ## Design (UI)
 - Inspiré d'un moodboard « Japon doux » : fond bleu ciel (`AppColors.background`), cartes blanches arrondies (18–22) à ombre douce, texte navy, onglets `PillTabBar` et boutons d'action `FrostButton` (Voir la réponse, Suivant) en pilule « givrée » (`AppColors.frostGradient`, `glowShadow`) avec vagues dans les coins, Raté/Réussi (`ResultButtons`) en pilules givrées teintées rouge/verte (pastille ✗/✓, vagues colorées dans le coin extérieur)
 - QCM : `ChoiceCard` blanche, après réponse fond vert/rouge doux + bordure fine + pastille ✓/✗ à droite (mêmes pastilles que `ResultButtons`) ; `FeedbackBox` = bandeau coloré à vagues (« Correct ! » / « Raté ! ») + corps blanc, « Réponse correcte : » si raté
-- Décors japonais dessinés (`widgets/decorations.dart`) : sakura + vagues dans les en-têtes, sakura dans les cartes de question, vagues dans les cartes de liste (`WaveCard`), vagues seigaiha estompées (`FadedCorner`), paysage Fuji / lac / pagode / chemin en bas de l'Accueil (`SliverFillRemaining`, défile sur petit écran), torii (placement fixe, jamais aléatoire) sur les questions « Comment dit-on… ? » (Phrases › Quiz, Verbes › Facile) ; pas de bloc rose dans les quiz/réponses (le rose est réservé à la phrase dépliée de la liste)
+- Décors japonais dessinés (`widgets/decorations.dart`) : sakura + vagues dans les en-têtes, sakura dans les cartes de question, vagues dans les cartes de liste (`WaveCard`), vagues seigaiha estompées (`FadedCorner`), paysage Fuji / lac / pagode / chemin en bas de l'Accueil (`SliverFillRemaining`, défile sur petit écran), un décor par écran, placement fixe (jamais aléatoire) : grue en origami sur la question Phrases › Quiz, torii sur Verbes › Facile, chōchin sur la carte du mot de Lecture (`PromptCard.hangingDecoration`), `OmamoriCorner` (omamori penché sur vagues seigaiha) dans le coin bas-droit du feedback Verbes (`FeedbackBox.cornerDecoration`) ; l'exemple garde 70 px à droite et son bouton Écouter suit la phrase japonaise ; règle : décors grands et intégrés en arrière-plan, pas de petits objets au premier plan, jardin avec lanterne en pierre en bas des Paramètres ; pas de bloc rose dans les quiz/réponses (le rose est réservé à la phrase dépliée de la liste)
 - Toujours réutiliser `AppColors` et les composants de `ui_kit.dart` plutôt que des couleurs / widgets Material bruts
 - Score affiché en anneau (`ScoreRing`) : % = série de réussites × 20, rouge avec « ! » si score négatif
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/reading_word.dart';
 import '../theme/app_theme.dart';
+import 'decorations.dart';
 import 'ui_kit.dart';
 
 /// Mot à reconnaître, affiché en grand comme sur un panneau.
@@ -14,6 +15,8 @@ class ReadingPrompt extends StatelessWidget {
   Widget build(BuildContext context) {
     return PromptCard(
       minHeight: 170,
+      // Lanterne d'izakaya : le mot se lit comme une enseigne.
+      hangingDecoration: const Chochin(width: 46, height: 82),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(

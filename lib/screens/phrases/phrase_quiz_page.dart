@@ -91,7 +91,7 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
   /// Question en grand, avant de dévoiler la réponse.
   Widget _buildPrompt() {
     return PromptCard(
-      extraDecoration: const Torii(width: 52, height: 44),
+      extraDecoration: const OrigamiCrane(width: 60, height: 46),
       minHeight: 190,
       child: Column(
         mainAxisSize: MainAxisSize.min,

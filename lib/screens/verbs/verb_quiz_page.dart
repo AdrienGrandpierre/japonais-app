@@ -492,6 +492,7 @@ class _VerbQuizPageState extends State<VerbQuizPage>
   Widget _buildFeedback(ThemeData theme) {
     return FeedbackBox(
       correct: _selectedIndex == _correctIndex,
+      cornerDecoration: const OmamoriCorner(),
       headerTrailing: _difficulty == VerbDifficulty.easy
           ? null
           : Container(
@@ -550,40 +551,46 @@ class _VerbQuizPageState extends State<VerbQuizPage>
             InfoBlock(
               icon: Icons.chat_bubble_outline_rounded,
               title: 'Exemple',
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              // Marge à droite : place laissée à l'omamori du coin.
+              child: Padding(
+                padding: const EdgeInsets.only(right: 70),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Écoute juste après la phrase, plus en bout de ligne.
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          _targetForm.example.japanese,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            color: AppColors.navy,
+                        Flexible(
+                          child: Text(
+                            _targetForm.example.japanese,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: AppColors.navy,
+                            ),
                           ),
                         ),
-                        Text(
-                          _targetForm.example.romanji,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: AppColors.muted,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          _targetForm.example.french,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontStyle: FontStyle.italic,
-                            color: AppColors.muted,
-                          ),
-                        ),
+                        _buildSpeakButton(_targetForm.example.japanese),
                       ],
                     ),
-                  ),
-                  _buildSpeakButton(_targetForm.example.japanese),
-                ],
+                    Text(
+                      _targetForm.example.romanji,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _targetForm.example.french,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontStyle: FontStyle.italic,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

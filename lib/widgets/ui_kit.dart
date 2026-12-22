@@ -730,13 +730,17 @@ class PromptCard extends StatelessWidget {
     required this.child,
     this.minHeight = 150,
     this.extraDecoration,
+    this.hangingDecoration,
   });
 
   final Widget child;
   final double minHeight;
 
-  /// Décor supplémentaire en bas à droite (ex. torii).
+  /// Décor supplémentaire en bas à droite (ex. torii, grue).
   final Widget? extraDecoration;
+
+  /// Décor suspendu au bord haut, à droite (ex. chōchin).
+  final Widget? hangingDecoration;
 
   @override
   Widget build(BuildContext context) {
@@ -781,6 +785,8 @@ class PromptCard extends StatelessWidget {
             ),
             if (extraDecoration != null)
               Positioned(right: 14, bottom: 10, child: extraDecoration!),
+            if (hangingDecoration != null)
+              Positioned(right: 22, top: 0, child: hangingDecoration!),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 34, 20, 26),
               child: Center(child: child),
@@ -788,27 +794,6 @@ class PromptCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Fond le décor vers le haut-gauche, pour qu'il n'ait pas de bord net.
-class FadedCorner extends StatelessWidget {
-  const FadedCorner({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return ShaderMask(
-      blendMode: BlendMode.dstIn,
-      shaderCallback: (rect) => const RadialGradient(
-        center: Alignment.bottomRight,
-        radius: 1.1,
-        colors: [Colors.white, Colors.transparent],
-        stops: [0.35, 1],
-      ).createShader(rect),
-      child: child,
     );
   }
 }
@@ -954,11 +939,16 @@ class FeedbackBox extends StatelessWidget {
     required this.correct,
     required this.child,
     this.headerTrailing,
+    this.cornerDecoration,
   });
 
   final bool correct;
   final Widget child;
   final Widget? headerTrailing;
+
+  /// Décor collé au coin bas-droit du corps, derrière le contenu
+  /// (ex. `OmamoriCorner`) ; au contenu de lui laisser la place.
+  final Widget? cornerDecoration;
 
   @override
   Widget build(BuildContext context) {
@@ -1021,21 +1011,30 @@ class FeedbackBox extends StatelessWidget {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (!correct) ...[
-                    const Text(
-                      'Réponse correcte :',
-                      style: TextStyle(fontSize: 14, color: AppColors.muted),
-                    ),
-                    const SizedBox(height: 4),
-                  ],
-                  child,
-                ],
-              ),
+            Stack(
+              children: [
+                if (cornerDecoration != null)
+                  Positioned(right: 0, bottom: 0, child: cornerDecoration!),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (!correct) ...[
+                        const Text(
+                          'Réponse correcte :',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                      ],
+                      child,
+                    ],
+                  ),
+                ),
+              ],
             ),
           ],
         ),

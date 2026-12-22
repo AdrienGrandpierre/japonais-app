@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
+import '../../widgets/decorations.dart';
 import '../../widgets/ui_kit.dart';
 
 /// Paramètres : réinitialisation des scores de chaque quiz (avec confirmation).
@@ -70,44 +71,59 @@ class SettingsPage extends StatelessWidget {
         children: [
           SectionHeader(title: 'Paramètres', onBack: onBack),
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            child: Stack(
               children: [
-                const CategoryTitle('Progression'),
-                const SizedBox(height: 10),
-                SoftCard(
-                  padding: EdgeInsets.zero,
-                  child: Column(
-                    children: [
-                      _SettingsRow(
-                        icon: Icons.chat_bubble_outline,
-                        title: 'Réinitialiser le quiz Phrases',
-                        subtitle: 'Remet à zéro les scores des phrases',
-                        onTap: () => _confirmReset(
-                          context,
-                          quiz: 'le quiz Phrases',
-                          onConfirm: onResetPhrases,
-                        ),
-                      ),
-                      const Divider(indent: 16, endIndent: 16),
-                      _SettingsRow(
-                        icon: Icons.signpost_outlined,
-                        title: 'Réinitialiser le quiz Lecture',
-                        subtitle: 'Remet à zéro les scores des mots',
-                        onTap: () => _confirmReset(
-                          context,
-                          quiz: 'le quiz Lecture',
-                          onConfirm: onResetReading,
-                        ),
-                      ),
-                    ],
-                  ),
+                // Petit jardin (étang, cerisier, lanterne) collé en bas.
+                const Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: GardenScene(),
                 ),
+                _buildList(context),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildList(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      children: [
+        const CategoryTitle('Progression'),
+        const SizedBox(height: 10),
+        SoftCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              _SettingsRow(
+                icon: Icons.chat_bubble_outline,
+                title: 'Réinitialiser le quiz Phrases',
+                subtitle: 'Remet à zéro les scores des phrases',
+                onTap: () => _confirmReset(
+                  context,
+                  quiz: 'le quiz Phrases',
+                  onConfirm: onResetPhrases,
+                ),
+              ),
+              const Divider(indent: 16, endIndent: 16),
+              _SettingsRow(
+                icon: Icons.signpost_outlined,
+                title: 'Réinitialiser le quiz Lecture',
+                subtitle: 'Remet à zéro les scores des mots',
+                onTap: () => _confirmReset(
+                  context,
+                  quiz: 'le quiz Lecture',
+                  onConfirm: onResetReading,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
