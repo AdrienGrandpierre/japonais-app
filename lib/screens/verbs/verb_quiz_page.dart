@@ -262,22 +262,18 @@ class _VerbQuizPageState extends State<VerbQuizPage>
   }
 
   Widget _buildCorrectAnswer(_VerbChoice choice, ThemeData theme) {
-    final muted = theme.colorScheme.onSurfaceVariant;
-    final ending = choice.ending;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Forme dictionnaire en rappel (formes conjuguées seulement).
-        if (ending != null)
-          Text(
-            '${_currentVerb.japanese}  ${_currentVerb.romanji}  →',
-            style: TextStyle(fontSize: 13, color: muted),
-          ),
         Text.rich(
           _withEnding(
             choice.japanese,
-            ending,
-            const TextStyle(fontSize: 24),
+            choice.ending,
+            const TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w800,
+              color: AppColors.navy,
+            ),
             theme,
           ),
         ),
@@ -285,33 +281,56 @@ class _VerbQuizPageState extends State<VerbQuizPage>
           _withEnding(
             choice.romanji,
             choice.endingRomanji,
-            TextStyle(fontSize: 16, color: muted),
+            const TextStyle(fontSize: 16, color: AppColors.muted),
             theme,
           ),
         ),
-        if (ending != null && ending.isNotEmpty) ...[
-          const SizedBox(height: 6),
+      ],
+    );
+  }
+
+  /// Terminaison de la forme + verbe au dictionnaire (formes conjuguées).
+  Widget _buildEndingInfo(_VerbChoice choice, ThemeData theme) {
+    final ending = choice.ending ?? '';
+    final dictionary = Text(
+      '${_currentVerb.japanese}   ${_currentVerb.romanji} — ${_currentVerb.french}',
+      style: const TextStyle(fontSize: 14, color: AppColors.muted),
+    );
+    if (ending.isEmpty) {
+      return InfoBlock(
+        icon: Icons.menu_book_outlined,
+        title: 'Verbe',
+        child: dictionary,
+      );
+    }
+    return InfoBlock(
+      icon: Icons.assignment_outlined,
+      title: 'Terminaison',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Text.rich(
             TextSpan(
-              style: const TextStyle(fontSize: 14),
               children: [
-                const TextSpan(text: 'Terminaison : '),
                 TextSpan(
                   text: '〜$ending',
-                  style: TextStyle(
+                  style: const TextStyle(
+                    fontSize: 16,
                     fontWeight: FontWeight.w900,
-                    color: theme.colorScheme.primary,
+                    color: AppColors.primary,
                   ),
                 ),
                 TextSpan(
-                  text: '  -${choice.endingRomanji}',
-                  style: TextStyle(color: muted),
+                  text: '   -${choice.endingRomanji}',
+                  style: const TextStyle(fontSize: 14, color: AppColors.muted),
                 ),
               ],
             ),
           ),
+          const SizedBox(height: 2),
+          dictionary,
         ],
-      ],
+      ),
     );
   }
 
@@ -391,52 +410,40 @@ class _VerbQuizPageState extends State<VerbQuizPage>
     return ChoiceCard(
       state: _choiceState(i),
       onTap: () => _onChoiceTap(i),
-      child: Row(
+      // Terminaison mise en valeur seulement après la réponse.
+      leading: Text.rich(
+        _withEnding(
+          choice.japanese,
+          _answered ? choice.ending : null,
+          const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            color: AppColors.navy,
+          ),
+          theme,
+        ),
+        textAlign: TextAlign.center,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Terminaison mise en valeur seulement après la réponse.
-          Expanded(
-            child: Text.rich(
-              _withEnding(
-                choice.japanese,
-                _answered ? choice.ending : null,
-                const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.navy,
-                ),
-                theme,
+          Text.rich(
+            _withEnding(
+              choice.romanji,
+              _answered ? choice.endingRomanji : null,
+              const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: AppColors.navy,
               ),
-              textAlign: TextAlign.right,
+              theme,
             ),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text.rich(
-                  _withEnding(
-                    choice.romanji,
-                    _answered ? choice.endingRomanji : null,
-                    const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.navy,
-                    ),
-                    theme,
-                  ),
-                ),
-                if (_answered)
-                  Text(
-                    choice.detail,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.muted,
-                    ),
-                  ),
-              ],
+          if (_answered)
+            Text(
+              choice.detail,
+              style: const TextStyle(fontSize: 13, color: AppColors.muted),
             ),
-          ),
         ],
       ),
     );
@@ -488,16 +495,21 @@ class _VerbQuizPageState extends State<VerbQuizPage>
       headerTrailing: _difficulty == VerbDifficulty.easy
           ? null
           : Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.border),
               ),
               child: Text(
                 _targetForm.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.navy,
+                ),
               ),
             ),
       child: Column(
@@ -512,44 +524,67 @@ class _VerbQuizPageState extends State<VerbQuizPage>
             ],
           ),
           if (_difficulty == VerbDifficulty.easy) ...[
-            Text(_currentVerb.french, style: const TextStyle(fontSize: 16)),
-            const Divider(height: 20),
+            Text(
+              _currentVerb.french,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.navy,
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Divider(),
+            ),
             Text('Formes courantes', style: theme.textTheme.labelLarge),
             for (final key in _commonForms)
               if (_currentVerb.forms[key] case final form?)
                 _buildCommonForm(form, theme),
           ] else ...[
-            if (_difficulty == VerbDifficulty.hard)
-              Text(
-                '${_currentVerb.japanese}  ${_currentVerb.romanji} — ${_currentVerb.french}',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            const Divider(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _targetForm.example.japanese,
-                    style: const TextStyle(fontSize: 16),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Divider(),
+            ),
+            _buildEndingInfo(_choices[_correctIndex], theme),
+            const SizedBox(height: 14),
+            InfoBlock(
+              icon: Icons.chat_bubble_outline_rounded,
+              title: 'Exemple',
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _targetForm.example.japanese,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            color: AppColors.navy,
+                          ),
+                        ),
+                        Text(
+                          _targetForm.example.romanji,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _targetForm.example.french,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontStyle: FontStyle.italic,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                _buildSpeakButton(_targetForm.example.japanese),
-              ],
-            ),
-            Text(
-              _targetForm.example.romanji,
-              style: TextStyle(
-                fontSize: 14,
-                color: theme.colorScheme.onSurfaceVariant,
+                  _buildSpeakButton(_targetForm.example.japanese),
+                ],
               ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              _targetForm.example.french,
-              style: const TextStyle(fontSize: 13, fontStyle: FontStyle.italic),
             ),
           ],
         ],

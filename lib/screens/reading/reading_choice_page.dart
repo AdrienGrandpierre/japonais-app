@@ -109,29 +109,52 @@ class _ReadingChoicePageState extends State<ReadingChoicePage>
 
   Widget _buildChoice(int i) {
     final choice = _choices[i];
+    // Avant la réponse : le sens seul. Après : « mot | romanji + sens »,
+    // pour apprendre aussi les mauvais choix.
+    if (!_answered) {
+      return ChoiceCard(
+        state: _choiceState(i),
+        onTap: () => _onChoiceTap(i),
+        child: Text(
+          choice.french,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: AppColors.navy,
+          ),
+        ),
+      );
+    }
     return ChoiceCard(
       state: _choiceState(i),
       onTap: () => _onChoiceTap(i),
+      leading: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          choice.japanese,
+          style: const TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w800,
+            color: AppColors.navy,
+          ),
+        ),
+      ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            choice.french,
-            textAlign: TextAlign.center,
+            choice.romanji,
             style: const TextStyle(
-              fontSize: 18,
+              fontSize: 15,
               fontWeight: FontWeight.w700,
               color: AppColors.navy,
             ),
           ),
-          if (_answered && i != _correctIndex) ...[
-            const SizedBox(height: 2),
-            Text(
-              '${choice.japanese}  ${choice.romanji}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, color: AppColors.muted),
-            ),
-          ],
+          Text(
+            choice.french,
+            style: const TextStyle(fontSize: 14, color: AppColors.muted),
+          ),
         ],
       ),
     );

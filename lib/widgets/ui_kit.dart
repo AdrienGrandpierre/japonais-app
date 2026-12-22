@@ -424,6 +424,7 @@ class ResultButtons extends StatelessWidget {
             icon: Icons.close_rounded,
             color: AppColors.error,
             background: AppColors.errorSoft,
+            wavesLeft: true,
             onTap: onFail,
           ),
         ),
@@ -442,6 +443,8 @@ class ResultButtons extends StatelessWidget {
   }
 }
 
+/// Pilule givrée teintée (même forme que [FrostButton]) : pastille + libellé,
+/// vagues colorées dans le coin extérieur.
 class _ResultButton extends StatelessWidget {
   const _ResultButton({
     required this.label,
@@ -449,6 +452,7 @@ class _ResultButton extends StatelessWidget {
     required this.color,
     required this.background,
     required this.onTap,
+    this.wavesLeft = false,
   });
 
   final String label;
@@ -456,36 +460,60 @@ class _ResultButton extends StatelessWidget {
   final Color color;
   final Color background;
   final VoidCallback onTap;
+  final bool wavesLeft;
 
   @override
   Widget build(BuildContext context) {
-    final shape = BorderRadius.circular(28);
-    return Material(
-      color: background,
-      shape: RoundedRectangleBorder(
+    final shape = BorderRadius.circular(30);
+    return Container(
+      height: 58,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.white, background],
+        ),
         borderRadius: shape,
-        side: BorderSide(color: color.withValues(alpha: 0.35)),
+        // Bordure très discrète, juste pour rester cohérent avec les cartes.
+        border: Border.all(color: color.withValues(alpha: 0.12)),
+        boxShadow: AppColors.softShadow,
       ),
-      child: InkWell(
+      child: ClipRRect(
         borderRadius: shape,
-        onTap: onTap,
-        child: SizedBox(
-          height: 54,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: color, size: 26),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            WaveCorner(
+              width: 100,
+              height: 40,
+              left: wavesLeft,
+              opacity: 0.3,
+              color: color,
+              fill: background,
+            ),
+            Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: shape,
+                onTap: onTap,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _StatusDot(icon: icon, color: color),
+                    const SizedBox(width: 10),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -578,26 +606,51 @@ class ScoreRing extends StatelessWidget {
 enum ChoiceState { neutral, correct, wrong, dimmed }
 
 /// Carte de réponse d'un QCM, colorée après la réponse.
+/// Avec [leading] : deux colonnes (japonais à gauche | détail à droite)
+/// séparées par un trait vertical ; sinon [child] est centré.
 class ChoiceCard extends StatelessWidget {
   const ChoiceCard({
     super.key,
     required this.state,
     required this.onTap,
     required this.child,
+    this.leading,
   });
 
   final ChoiceState state;
   final VoidCallback onTap;
   final Widget child;
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
     final (background, border) = switch (state) {
-      ChoiceState.correct => (AppColors.successSoft, AppColors.success),
-      ChoiceState.wrong => (AppColors.errorSoft, AppColors.error),
+      ChoiceState.correct => (
+        AppColors.successSoft,
+        AppColors.success.withValues(alpha: 0.35),
+      ),
+      ChoiceState.wrong => (
+        AppColors.errorSoft,
+        AppColors.error.withValues(alpha: 0.35),
+      ),
       _ => (Colors.white, AppColors.border),
     };
     final shape = BorderRadius.circular(18);
+    final status = SizedBox(
+      width: 30,
+      child: switch (state) {
+        ChoiceState.correct => const _StatusDot(
+          icon: Icons.check_rounded,
+          color: AppColors.success,
+        ),
+        ChoiceState.wrong => const _StatusDot(
+          icon: Icons.close_rounded,
+          color: AppColors.error,
+        ),
+        _ => null,
+      },
+    );
+    final leading = this.leading;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: AnimatedContainer(
@@ -605,12 +658,7 @@ class ChoiceCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: background,
           borderRadius: shape,
-          border: Border.all(
-            color: border,
-            width: state == ChoiceState.neutral || state == ChoiceState.dimmed
-                ? 1
-                : 1.8,
-          ),
+          border: Border.all(color: border),
           boxShadow: AppColors.softShadow,
         ),
         child: Material(
@@ -620,26 +668,36 @@ class ChoiceCard extends StatelessWidget {
             onTap: onTap,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  const SizedBox(width: 30),
-                  Expanded(child: child),
-                  SizedBox(
-                    width: 30,
-                    child: switch (state) {
-                      ChoiceState.correct => const _StatusDot(
-                        icon: Icons.check_rounded,
-                        color: AppColors.success,
+              child: leading == null
+                  ? Row(
+                      children: [
+                        const SizedBox(width: 30),
+                        Expanded(child: child),
+                        status,
+                      ],
+                    )
+                  : IntrinsicHeight(
+                      child: Row(
+                        children: [
+                          Expanded(flex: 5, child: Center(child: leading)),
+                          const VerticalDivider(
+                            width: 28,
+                            thickness: 1,
+                            indent: 4,
+                            endIndent: 4,
+                            color: AppColors.border,
+                          ),
+                          Expanded(
+                            flex: 6,
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: child,
+                            ),
+                          ),
+                          status,
+                        ],
                       ),
-                      ChoiceState.wrong => const _StatusDot(
-                        icon: Icons.close_rounded,
-                        color: AppColors.error,
-                      ),
-                      _ => null,
-                    },
-                  ),
-                ],
-              ),
+                    ),
             ),
           ),
         ),
@@ -761,12 +819,16 @@ class InfoBlock extends StatelessWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.text,
-  });
+    this.text,
+    this.child,
+  }) : assert(text != null || child != null);
 
   final IconData icon;
   final String title;
-  final String text;
+  final String? text;
+
+  /// Contenu riche, à la place de [text].
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
@@ -788,10 +850,14 @@ class InfoBlock extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 2),
-              Text(
-                text,
-                style: const TextStyle(fontSize: 14, color: AppColors.muted),
-              ),
+              child ??
+                  Text(
+                    text!,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppColors.muted,
+                    ),
+                  ),
             ],
           ),
         ),
@@ -880,7 +946,8 @@ class CategoryTitle extends StatelessWidget {
   }
 }
 
-/// Encadré de correction vert (correct) / rouge (raté).
+/// Correction d'un QCM : bandeau vert (correct) / rouge (raté) à vagues,
+/// corps blanc. En cas d'erreur, « Réponse correcte : » précède [child].
 class FeedbackBox extends StatelessWidget {
   const FeedbackBox({
     super.key,
@@ -896,46 +963,82 @@ class FeedbackBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = correct ? AppColors.success : AppColors.error;
+    final soft = correct ? AppColors.successSoft : AppColors.errorSoft;
+    final shape = BorderRadius.circular(18);
     return Container(
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: correct ? AppColors.successSoft : AppColors.errorSoft,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
+        color: Colors.white,
+        borderRadius: shape,
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+        boxShadow: AppColors.softShadow,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                correct ? Icons.check_circle : Icons.cancel,
-                color: color,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                correct ? 'Correct !' : 'Raté !',
-                style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: color,
-                  fontSize: 16,
-                ),
-              ),
-              if (headerTrailing != null) ...[
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: headerTrailing,
+      child: ClipRRect(
+        borderRadius: shape,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ColoredBox(
+              color: soft,
+              child: Stack(
+                children: [
+                  WaveCorner(
+                    width: 150,
+                    height: 44,
+                    opacity: 0.3,
+                    color: color,
+                    fill: soft,
                   ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 10),
-          child,
-        ],
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
+                    child: Row(
+                      children: [
+                        Icon(
+                          correct ? Icons.check_circle : Icons.cancel,
+                          color: color,
+                          size: 22,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          correct ? 'Correct !' : 'Raté !',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: color,
+                            fontSize: 17,
+                          ),
+                        ),
+                        if (headerTrailing != null) ...[
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: headerTrailing,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!correct) ...[
+                    const Text(
+                      'Réponse correcte :',
+                      style: TextStyle(fontSize: 14, color: AppColors.muted),
+                    ),
+                    const SizedBox(height: 4),
+                  ],
+                  child,
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

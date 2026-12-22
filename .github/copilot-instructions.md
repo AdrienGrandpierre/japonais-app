@@ -90,14 +90,15 @@ lib/
 - **Facile** : « Comment dit-on... » + infinitif français (ex: "Venir"), carte décorée d'un torii → trouver le verbe brut parmi 4 verbes ; la correction montre les formes courantes (`_commonForms` : passé poli, négatif poli, progressif, vouloir)
 - **Normal** (défaut) : verbe en petit (japonais + romanji sur la même ligne, français en dessous) + phrase conjuguée en français en grand (sans « (poli) »/« (familier) ») + chips forme et registre coloré (poli bleu, familier orange, neutre masqué) → distracteurs pris d'abord dans la même famille de formes (`_formFamilies` : passé/négatif poli/familier, formes en -te, vouloir/potentiel/impératif)
 - **Difficile** : phrase conjuguée en français + chips forme/registre seulement → 4 verbes différents à la même forme
-- **Après réponse** : vert/rouge sur les choix, détail de chaque choix, feedback (scroll automatique) avec la bonne réponse (sauf en facile : forme dictionnaire en rappel, terminaison `ending`/`ending_romanji` en gras couleur primaire dans le mot, ligne « Terminaison : 〜ました -mashita » ; la terminaison est aussi mise en gras sur chaque choix après réponse) et l'exemple (sauf en facile)
+- **Choix** : `ChoiceCard` en deux colonnes (`leading` japonais | romanji + détail après réponse)
+- **Après réponse** : vert/rouge sur les choix, détail de chaque choix, feedback `FeedbackBox` (scroll automatique, chip de la forme dans le bandeau) avec la bonne réponse (terminaison `ending`/`ending_romanji` en gras couleur primaire dans le mot, aussi sur chaque choix) ; sauf en facile : `InfoBlock` « Terminaison » (〜ました -mashita + verbe au dictionnaire) puis `InfoBlock` « Exemple » ; en facile : sens + formes courantes
 - TTS uniquement à la demande (pas de lecture automatique) : bouton « Écouter » dans le feedback, à côté de la bonne réponse et de l'exemple (sauf en facile)
 - Pas de score persisté pour les verbes
 
 ## Module Lecture (reconnaissance visuelle)
 - **Objectif** : reconnaître d'un coup d'œil les kanji et mots vus partout au Japon (panneaux, gares, magasins, menus)
 - **Onglets** : Facile / Normal / Liste ; mot affiché en grand (`ReadingPrompt`) ; correction commune (`ReadingAnswer` : romanji, français, « Où on le voit », bouton écouter)
-- **Facile** : QCM, mot → 4 sens en français, distracteurs pris d'abord dans la même catégorie (sans doublon de sens) ; pas de lecture audio automatique ; bouton « Suivant » fixé en bas ; ne met pas à jour le score
+- **Facile** : QCM, mot → 4 sens en français (après réponse, chaque choix passe en deux colonnes « mot | romanji + sens »), distracteurs pris d'abord dans la même catégorie (sans doublon de sens) ; pas de lecture audio automatique ; bouton « Suivant » fixé en bas ; ne met pas à jour le score
 - **Normal** : de tête, mot seul → « Voir la réponse » (`FrostButton`) → Réussi / Raté ; sélection pondérée (même formule que les phrases, jamais deux fois le même mot d'affilée)
 - **Liste** : recherche (français, romanji, japonais), groupée par catégorie, tuile icône de catégorie (`readingCategoryStyle`) + mot + romanji + sens + contexte + TTS + `ScoreRing`
 - **Score** : même série -5 à +5 que les phrases, mis à jour uniquement en Normal, persisté sous `readingPerformance` (`PerformanceRepository.reading`) ; clé unique `"$japanese|$romanji"`
@@ -116,7 +117,8 @@ lib/
 - Pas de tiroir, pas de navigation nommée, pas de `Navigator.push` entre modules
 
 ## Design (UI)
-- Inspiré d'un moodboard « Japon doux » : fond bleu ciel (`AppColors.background`), cartes blanches arrondies (18–22) à ombre douce, texte navy, onglets `PillTabBar` et boutons d'action `FrostButton` (Voir la réponse, Suivant) en pilule « givrée » (`AppColors.frostGradient`, `glowShadow`) avec vagues dans les coins, Raté/Réussi en pilules rouge/verte claires
+- Inspiré d'un moodboard « Japon doux » : fond bleu ciel (`AppColors.background`), cartes blanches arrondies (18–22) à ombre douce, texte navy, onglets `PillTabBar` et boutons d'action `FrostButton` (Voir la réponse, Suivant) en pilule « givrée » (`AppColors.frostGradient`, `glowShadow`) avec vagues dans les coins, Raté/Réussi (`ResultButtons`) en pilules givrées teintées rouge/verte (pastille ✗/✓, vagues colorées dans le coin extérieur)
+- QCM : `ChoiceCard` blanche, après réponse fond vert/rouge doux + bordure fine + pastille ✓/✗ à droite (mêmes pastilles que `ResultButtons`) ; `FeedbackBox` = bandeau coloré à vagues (« Correct ! » / « Raté ! ») + corps blanc, « Réponse correcte : » si raté
 - Décors japonais dessinés (`widgets/decorations.dart`) : sakura + vagues dans les en-têtes, sakura dans les cartes de question, vagues dans les cartes de liste (`WaveCard`), vagues seigaiha estompées (`FadedCorner`), paysage Fuji / lac / pagode / chemin en bas de l'Accueil (`SliverFillRemaining`, défile sur petit écran), torii (placement fixe, jamais aléatoire) sur les questions « Comment dit-on… ? » (Phrases › Quiz, Verbes › Facile) ; pas de bloc rose dans les quiz/réponses (le rose est réservé à la phrase dépliée de la liste)
 - Toujours réutiliser `AppColors` et les composants de `ui_kit.dart` plutôt que des couleurs / widgets Material bruts
 - Score affiché en anneau (`ScoreRing`) : % = série de réussites × 20, rouge avec « ! » si score négatif
