@@ -16,12 +16,44 @@ abstract final class AppColors {
   static const branch = Color(0xFF6B4A3A);
   static const red = Color(0xFFE0403A);
 
-  static const success = Color(0xFF2E9E4F);
+  static const success = Color(0xFF23863F);
   static const successSoft = Color(0xFFE5F6E9);
-  static const error = Color(0xFFE5484D);
+  static const error = Color(0xFFD93F45);
   static const errorSoft = Color(0xFFFDE8E8);
   static const orange = Color(0xFFE58A1F);
   static const orangeSoft = Color(0xFFFFF0DD);
+
+  /// Étiquettes (chips) lisibles : registre familier, formes et « Poli ».
+  static const familiarText = Color(0xFF8F4D00);
+  static const familiarSoft = Color(0xFFF3E4CF);
+  static const chipBlueText = Color(0xFF1A5DB2);
+  static const chipBlueSoft = Color(0xFFCDE0F7);
+
+  /// Bleu nuit des ombres « papier découpé ».
+  static const paperShade = Color(0xFF1E3F73);
+
+  /// Ombre « papier découpé » des cartes, réponses, recherche, onglets et
+  /// boutons actifs : un trait net + une ombre portée douce.
+  static const paperShadow = [
+    BoxShadow(color: Color(0x1F1E3F73), offset: Offset(0, 1), blurRadius: 2),
+    BoxShadow(color: Color(0x261E3F73), offset: Offset(0, 5), blurRadius: 12),
+  ];
+
+  /// Ombre légère des boutons audio et pastilles d'icône.
+  static const paperShadowLight = [
+    BoxShadow(color: Color(0x291E3F73), offset: Offset(0, 1), blurRadius: 3),
+  ];
+
+  /// Ombre de l'onglet actif des sélecteurs en pilule.
+  static const tabShadow = [
+    BoxShadow(color: Color(0x591764AA), offset: Offset(0, 2), blurRadius: 5),
+  ];
+
+  /// Ombres de la barre du bas, vers le haut.
+  static const navBarShadow = [
+    BoxShadow(color: Color(0x1A1E3F73), offset: Offset(0, -1), blurRadius: 2),
+    BoxShadow(color: Color(0x241E3F73), offset: Offset(0, -5), blurRadius: 12),
+  ];
 
   static const primaryGradient = LinearGradient(
     begin: Alignment.topCenter,
@@ -42,23 +74,6 @@ abstract final class AppColors {
     end: Alignment.bottomRight,
     colors: [Color(0xFFFBFDFF), Color(0xFFEAF3FC)],
   );
-
-  /// Halo bleu léger autour des éléments « givrés ».
-  static List<BoxShadow> get glowShadow => [
-    BoxShadow(
-      color: primaryLight.withValues(alpha: 0.16),
-      blurRadius: 14,
-      offset: const Offset(0, 3),
-    ),
-  ];
-
-  static List<BoxShadow> get softShadow => [
-    BoxShadow(
-      color: primary.withValues(alpha: 0.08),
-      blurRadius: 14,
-      offset: const Offset(0, 4),
-    ),
-  ];
 }
 
 ThemeData buildAppTheme() {

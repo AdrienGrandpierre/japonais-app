@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -25,6 +27,8 @@ class SectionHeader extends StatelessWidget {
       child: SizedBox(
         height: 64,
         child: Stack(
+          // La branche dépasse un peu sous l'en-tête, derrière les onglets.
+          clipBehavior: Clip.none,
           children: [
             const WaveCorner(
               width: 280,
@@ -32,10 +36,11 @@ class SectionHeader extends StatelessWidget {
               opacity: 0.5,
               fill: AppColors.background,
             ),
+            // Branche à 79 % de sa taille de référence (200 × 92).
             const Positioned(
               right: -6,
               top: 0,
-              child: SakuraBranch(width: 170, height: 62),
+              child: SakuraBranch(width: 158),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -73,6 +78,41 @@ class SectionHeader extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Paysage pâle collé en bas de la page, derrière son contenu et ses boutons.
+/// Le corps de `MainShell` passe sous la barre du bas (`extendBody`) : le bas
+/// du paysage est placé [sink] px sous le haut de cette barre. Décor pur.
+class LandscapeBackdrop extends StatelessWidget {
+  const LandscapeBackdrop({
+    super.key,
+    required this.landscape,
+    required this.child,
+    this.sink = 24,
+    this.visible = true,
+  });
+
+  final Widget landscape;
+  final Widget child;
+  final double sink;
+  final bool visible;
+
+  @override
+  Widget build(BuildContext context) {
+    final barTop = MediaQuery.paddingOf(context).bottom;
+    return Stack(
+      children: [
+        if (visible)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: max(0, barTop - sink),
+            child: landscape,
+          ),
+        child,
+      ],
     );
   }
 }
@@ -160,8 +200,7 @@ class PillTabBar extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: AppColors.frostGradient,
         borderRadius: shape,
-        border: Border.all(color: const Color(0xFFD5E6F7), width: 1.2),
-        boxShadow: AppColors.glowShadow,
+        boxShadow: AppColors.paperShadow,
       ),
       child: ClipRRect(
         borderRadius: shape,
@@ -180,13 +219,7 @@ class PillTabBar extends StatelessWidget {
                 indicator: BoxDecoration(
                   gradient: AppColors.pillGradient,
                   borderRadius: BorderRadius.circular(26),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF1483CC).withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+                  boxShadow: AppColors.tabShadow,
                 ),
                 indicatorSize: TabBarIndicatorSize.tab,
                 dividerColor: Colors.transparent,
@@ -241,8 +274,15 @@ class FrostButton extends StatelessWidget {
             colors: [Color(0xFFF1F8FF), Color(0xFFD7EAFB)],
           ),
           borderRadius: shape,
-          border: Border.all(color: const Color(0xFFC9E0F6), width: 1.2),
-          boxShadow: enabled ? AppColors.glowShadow : null,
+          boxShadow: enabled
+              ? AppColors.paperShadow
+              : const [
+                  BoxShadow(
+                    color: Color(0x291E3F73),
+                    offset: Offset(0, 1),
+                    blurRadius: 3,
+                  ),
+                ],
         ),
         child: ClipRRect(
           borderRadius: shape,
@@ -290,7 +330,6 @@ class SoftCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(16),
     this.color = Colors.white,
     this.gradient,
-    this.borderColor = AppColors.border,
     this.radius = 20,
     this.onTap,
   });
@@ -299,7 +338,6 @@ class SoftCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final Color color;
   final Gradient? gradient;
-  final Color borderColor;
   final double radius;
   final VoidCallback? onTap;
 
@@ -311,8 +349,7 @@ class SoftCard extends StatelessWidget {
         color: gradient == null ? color : null,
         gradient: gradient,
         borderRadius: shape,
-        border: Border.all(color: borderColor),
-        boxShadow: AppColors.softShadow,
+        boxShadow: AppColors.paperShadow,
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -346,19 +383,13 @@ class WaveCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shape = BorderRadius.circular(20);
-    final (top, bottom, border, waves) = highlighted
+    final (top, bottom, waves) = highlighted
         ? (
             const Color(0xFFFFF6F9),
             const Color(0xFFFCE4EC),
-            const Color(0xFFF6CFDA),
             const Color(0xFFF0A9BC),
           )
-        : (
-            Colors.white,
-            const Color(0xFFEDF4FC),
-            AppColors.border,
-            const Color(0xFF8CC6F0),
-          );
+        : (Colors.white, const Color(0xFFEDF4FC), const Color(0xFF8CC6F0));
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       decoration: BoxDecoration(
@@ -368,8 +399,7 @@ class WaveCard extends StatelessWidget {
           colors: [top, bottom],
         ),
         borderRadius: shape,
-        border: Border.all(color: border, width: 1.2),
-        boxShadow: AppColors.softShadow,
+        boxShadow: AppColors.paperShadow,
       ),
       child: ClipRRect(
         borderRadius: shape,
@@ -386,7 +416,7 @@ class WaveCard extends StatelessWidget {
               const Positioned(
                 right: -4,
                 top: 0,
-                child: SakuraBranch(width: 120, height: 34),
+                child: SakuraBranch(width: 90),
               ),
             Material(
               type: MaterialType.transparency,
@@ -474,9 +504,7 @@ class _ResultButton extends StatelessWidget {
           colors: [Colors.white, background],
         ),
         borderRadius: shape,
-        // Bordure très discrète, juste pour rester cohérent avec les cartes.
-        border: Border.all(color: color.withValues(alpha: 0.12)),
-        boxShadow: AppColors.softShadow,
+        boxShadow: AppColors.paperShadow,
       ),
       child: ClipRRect(
         borderRadius: shape,
@@ -537,8 +565,13 @@ class SpeakButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: size,
+    return Container(
+      width: size,
+      height: size,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: AppColors.paperShadowLight,
+      ),
       child: IconButton(
         tooltip: 'Écouter',
         padding: EdgeInsets.zero,
@@ -572,35 +605,190 @@ class ScoreRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final value = score.abs() / 5;
+    return ProgressRing(
+      value: score.abs() / 5,
+      size: size,
+      // 4 px dans la liste Phrases (46), 3 px dans la liste Lecture (36).
+      strokeWidth: (size * 0.09).roundToDouble(),
+      color: _color,
+      bloom: score >= 5,
+      child: score < 0
+          ? Icon(Icons.priority_high, color: _color, size: size * 0.4)
+          : Text(
+              '${score * 20}%',
+              style: TextStyle(
+                fontSize: size * 0.24,
+                fontWeight: FontWeight.w800,
+                color: score == 0 ? AppColors.muted : _color,
+              ),
+            ),
+    );
+  }
+}
+
+/// Anneau de progression « papier » : piste gris-bleu, arc qui part du haut
+/// dans le sens horaire (bouts arrondis), avec son ombre. Arc en [gradient]
+/// fixe (il ne tourne pas avec l'arc) ou en [color]. Aucun arc à 0 ; à 100 %
+/// avec [bloom], une fleur de cerisier est posée en haut à droite.
+class ProgressRing extends StatelessWidget {
+  const ProgressRing({
+    super.key,
+    required this.value,
+    required this.size,
+    required this.strokeWidth,
+    this.color,
+    this.gradient,
+    this.raised = false,
+    this.bloom = false,
+    this.child,
+  }) : assert(color != null || gradient != null);
+
+  final double value;
+  final double size;
+  final double strokeWidth;
+  final Color? color;
+  final Gradient? gradient;
+
+  /// Piste en relief (anneaux de l'Accueil) : ombre portée + ombre intérieure.
+  final bool raised;
+
+  /// Fleur de cerisier quand l'anneau est complet.
+  final bool bloom;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final flowerWidth = size * 0.41;
+    final flowerScale = flowerWidth / 34;
     return SizedBox.square(
       dimension: size,
       child: Stack(
+        // La fleur dépasse un peu du cercle : pas de rognage.
+        clipBehavior: Clip.none,
         fit: StackFit.expand,
         children: [
-          CircularProgressIndicator(
-            value: value,
-            strokeWidth: size * 0.09,
-            strokeCap: StrokeCap.round,
-            backgroundColor: const Color(0xFFE8EEF5),
-            color: _color,
+          CustomPaint(
+            painter: _ProgressRingPainter(
+              value: value.clamp(0, 1),
+              strokeWidth: strokeWidth,
+              color: color,
+              gradient: gradient,
+              raised: raised,
+            ),
           ),
-          Center(
-            child: score < 0
-                ? Icon(Icons.priority_high, color: _color, size: size * 0.4)
-                : Text(
-                    '${score * 20}%',
-                    style: TextStyle(
-                      fontSize: size * 0.24,
-                      fontWeight: FontWeight.w800,
-                      color: score == 0 ? AppColors.muted : _color,
-                    ),
-                  ),
-          ),
+          if (child != null) Center(child: child),
+          if (bloom && value >= 1)
+            // Fleur de rayon 17 % du diamètre, centrée à (86 %, 14 %) ; son
+            // centre est à (17, 17) dans son dessin de 34 × 36.
+            Positioned(
+              left: size * 0.86 - 17 * flowerScale,
+              top: size * 0.14 - 17 * flowerScale,
+              child: SakuraBloom(width: flowerWidth),
+            ),
         ],
       ),
     );
   }
+}
+
+class _ProgressRingPainter extends CustomPainter {
+  const _ProgressRingPainter({
+    required this.value,
+    required this.strokeWidth,
+    required this.color,
+    required this.gradient,
+    required this.raised,
+  });
+
+  final double value;
+  final double strokeWidth;
+  final Color? color;
+  final Gradient? gradient;
+  final bool raised;
+
+  static const _track = Color(0xFFE8EEF5);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    final center = bounds.center;
+    final radius = (size.shortestSide - strokeWidth) / 2;
+    final ring = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addOval(
+        Rect.fromCircle(center: center, radius: radius + strokeWidth / 2),
+      )
+      ..addOval(
+        Rect.fromCircle(center: center, radius: radius - strokeWidth / 2),
+      );
+
+    // Piste, en relief à l'Accueil : ombre 18 %, (0, 2), flou 5.
+    if (raised) {
+      canvas.drawPath(
+        ring.shift(const Offset(0, 2)),
+        Paint()
+          ..color = const Color(0x2E1E3F73)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+      );
+    }
+    canvas.drawPath(ring, Paint()..color = _track);
+    if (raised) {
+      // Légère ombre intérieure : le bord haut de la piste paraît creusé.
+      canvas.save();
+      canvas.clipPath(ring);
+      canvas.drawPath(
+        (Path()
+              ..fillType = PathFillType.evenOdd
+              ..addRect(bounds.inflate(strokeWidth))
+              ..addPath(ring, Offset.zero))
+            .shift(const Offset(0, 1)),
+        Paint()
+          ..color = const Color(0x1F1E3F73)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
+      );
+      canvas.restore();
+    }
+
+    if (value <= 0) return;
+    final arcRect = Rect.fromCircle(center: center, radius: radius);
+    const start = -pi / 2;
+    final sweep = 2 * pi * value;
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    // Ombre de l'arc : 28 %, décalage (0, 1.2).
+    canvas.save();
+    canvas.translate(0, 1.2);
+    canvas.drawArc(
+      arcRect,
+      start,
+      sweep,
+      false,
+      Paint.from(stroke)
+        ..color = const Color(0x471E3F73)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1),
+    );
+    canvas.restore();
+
+    final gradient = this.gradient;
+    if (gradient != null) {
+      // Dégradé calé sur le carré, fixe quel que soit l'avancement.
+      stroke.shader = gradient.createShader(bounds);
+    } else {
+      stroke.color = color!;
+    }
+    canvas.drawArc(arcRect, start, sweep, false, stroke);
+  }
+
+  @override
+  bool shouldRepaint(_ProgressRingPainter old) =>
+      old.value != value ||
+      old.strokeWidth != strokeWidth ||
+      old.color != color ||
+      old.gradient != gradient ||
+      old.raised != raised;
 }
 
 enum ChoiceState { neutral, correct, wrong, dimmed }
@@ -624,16 +812,10 @@ class ChoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (background, border) = switch (state) {
-      ChoiceState.correct => (
-        AppColors.successSoft,
-        AppColors.success.withValues(alpha: 0.35),
-      ),
-      ChoiceState.wrong => (
-        AppColors.errorSoft,
-        AppColors.error.withValues(alpha: 0.35),
-      ),
-      _ => (Colors.white, AppColors.border),
+    final background = switch (state) {
+      ChoiceState.correct => AppColors.successSoft,
+      ChoiceState.wrong => AppColors.errorSoft,
+      _ => Colors.white,
     };
     final shape = BorderRadius.circular(18);
     final status = SizedBox(
@@ -658,8 +840,7 @@ class ChoiceCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: background,
           borderRadius: shape,
-          border: Border.all(color: border),
-          boxShadow: AppColors.softShadow,
+          boxShadow: AppColors.paperShadow,
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -717,7 +898,11 @@ class _StatusDot extends StatelessWidget {
     return Container(
       width: 26,
       height: 26,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        boxShadow: AppColors.paperShadowLight,
+      ),
       child: Icon(icon, color: Colors.white, size: 18),
     );
   }
@@ -730,14 +915,19 @@ class PromptCard extends StatelessWidget {
     required this.child,
     this.minHeight = 150,
     this.extraDecoration,
+    this.extraRight = 8,
+    this.extraBottom = 10,
     this.hangingDecoration,
   });
 
   final Widget child;
   final double minHeight;
 
-  /// Décor supplémentaire en bas à droite (ex. torii, grue).
+  /// Décor supplémentaire en bas à droite (ex. torii, grue), devant les
+  /// vagues, à [extraRight] / [extraBottom] du coin.
   final Widget? extraDecoration;
+  final double extraRight;
+  final double extraBottom;
 
   /// Décor suspendu au bord haut, à droite (ex. chōchin).
   final Widget? hangingDecoration;
@@ -755,8 +945,7 @@ class PromptCard extends StatelessWidget {
           colors: [top, bottom],
         ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.border),
-        boxShadow: AppColors.softShadow,
+        boxShadow: AppColors.paperShadow,
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(22),
@@ -778,15 +967,20 @@ class PromptCard extends StatelessWidget {
                 ),
               ),
             ),
+            // Branche à 45 % de sa taille de référence, en miroir.
             const Positioned(
               left: -4,
               top: 0,
-              child: SakuraBranch(width: 92, height: 48, mirrored: true),
+              child: SakuraBranch(width: 90, mirrored: true),
             ),
             if (extraDecoration != null)
-              Positioned(right: 14, bottom: 10, child: extraDecoration!),
+              Positioned(
+                right: extraRight,
+                bottom: extraBottom,
+                child: extraDecoration!,
+              ),
             if (hangingDecoration != null)
-              Positioned(right: 22, top: 0, child: hangingDecoration!),
+              Positioned(right: 18, top: 0, child: hangingDecoration!),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 34, 20, 26),
               child: Center(child: child),
@@ -806,6 +1000,7 @@ class InfoBlock extends StatelessWidget {
     required this.title,
     this.text,
     this.child,
+    this.trailing,
   }) : assert(text != null || child != null);
 
   final IconData icon;
@@ -815,8 +1010,26 @@ class InfoBlock extends StatelessWidget {
   /// Contenu riche, à la place de [text].
   final Widget? child;
 
+  /// Petit objet décoratif à droite (ex. grue, éventail), centré
+  /// verticalement, à 12 px du texte qui passe à la ligne avant lui.
+  final Widget? trailing;
+
   @override
   Widget build(BuildContext context) {
+    final trailing = this.trailing;
+    if (trailing != null) {
+      return Row(
+        children: [
+          Expanded(child: _buildContent()),
+          const SizedBox(width: 12),
+          trailing,
+        ],
+      );
+    }
+    return _buildContent();
+  }
+
+  Widget _buildContent() {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -868,40 +1081,47 @@ class SearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(24);
     final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(24),
-      borderSide: const BorderSide(color: AppColors.border),
+      borderRadius: radius,
+      borderSide: BorderSide.none,
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 8, 8),
       child: Row(
         children: [
           Expanded(
-            child: TextField(
-              controller: controller,
-              onChanged: onChanged,
-              decoration: InputDecoration(
-                hintText: hint,
-                hintStyle: const TextStyle(color: AppColors.muted),
-                prefixIcon: const Icon(Icons.search, color: AppColors.navy),
-                suffixIcon: controller.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          controller.clear();
-                          onChanged('');
-                        },
-                      )
-                    : null,
-                filled: true,
-                fillColor: Colors.white,
-                border: border,
-                enabledBorder: border,
-                focusedBorder: border.copyWith(
-                  borderSide: const BorderSide(color: AppColors.primary),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                boxShadow: AppColors.paperShadow,
+              ),
+              child: TextField(
+                controller: controller,
+                onChanged: onChanged,
+                decoration: InputDecoration(
+                  hintText: hint,
+                  hintStyle: const TextStyle(color: AppColors.muted),
+                  prefixIcon: const Icon(Icons.search, color: AppColors.navy),
+                  suffixIcon: controller.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            controller.clear();
+                            onChanged('');
+                          },
+                        )
+                      : null,
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: border,
+                  enabledBorder: border,
+                  focusedBorder: border.copyWith(
+                    borderSide: const BorderSide(color: AppColors.primary),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                  isDense: true,
                 ),
-                contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                isDense: true,
               ),
             ),
           ),
@@ -955,12 +1175,84 @@ class FeedbackBox extends StatelessWidget {
     final color = correct ? AppColors.success : AppColors.error;
     final soft = correct ? AppColors.successSoft : AppColors.errorSoft;
     final shape = BorderRadius.circular(18);
+    final card = _buildCard(color, soft, shape);
+    if (!correct) return card;
+    // Pétales et fleurs au-dessus de la carte, qui en dépassent un peu :
+    // pleine largeur d'écran, 16 px au-dessus du haut de la carte.
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        card,
+        Positioned(
+          left: -16,
+          right: -16,
+          top: -16,
+          child: LayoutBuilder(
+            builder: (context, box) => PetalShower(width: box.maxWidth),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Fin du bandeau : petit daruma penché après « Raté ! » (persévérance),
+  /// puis l'étiquette de forme à droite. Le daruma disparaît si la place
+  /// manque ; il ne change pas la hauteur du bandeau.
+  Widget _buildHeaderEnd() {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final trailing = headerTrailing;
+        return Row(
+          children: [
+            Expanded(
+              child: correct
+                  ? const SizedBox.shrink()
+                  : LayoutBuilder(
+                      builder: (context, slot) => slot.maxWidth < 12 + 36
+                          ? const SizedBox.shrink()
+                          : Align(
+                              alignment: Alignment.centerLeft,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 12),
+                                child: SizedBox(
+                                  width: 36,
+                                  height: 22,
+                                  child: OverflowBox(
+                                    maxHeight: 35,
+                                    child: Transform.rotate(
+                                      angle: 10 * pi / 180,
+                                      child: const Daruma(
+                                        width: 36,
+                                        height: 35,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                    ),
+            ),
+            if (trailing != null) ...[
+              const SizedBox(width: 8),
+              // L'étiquette garde sa largeur naturelle (ou se coupe si elle
+              // dépasse) : c'est le daruma qui cède la place.
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: max(0, box.maxWidth - 8)),
+                child: trailing,
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildCard(Color color, Color soft, BorderRadius shape) {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: shape,
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-        boxShadow: AppColors.softShadow,
+        boxShadow: AppColors.paperShadow,
       ),
       child: ClipRRect(
         borderRadius: shape,
@@ -996,15 +1288,7 @@ class FeedbackBox extends StatelessWidget {
                             fontSize: 17,
                           ),
                         ),
-                        if (headerTrailing != null) ...[
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Align(
-                              alignment: Alignment.centerRight,
-                              child: headerTrailing,
-                            ),
-                          ),
-                        ],
+                        Expanded(child: _buildHeaderEnd()),
                       ],
                     ),
                   ),

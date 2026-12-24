@@ -5,6 +5,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../models/reading_word.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/decorations.dart';
 import '../../widgets/reading_word_views.dart';
 import '../../widgets/ui_kit.dart';
 
@@ -93,48 +94,58 @@ class _ReadingRecallPageState extends State<ReadingRecallPage>
       return const Center(child: Text('Aucun mot disponible.'));
     }
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ReadingPrompt(word: current),
-                    const SizedBox(height: 16),
-                    if (_answerVisible)
-                      ReadingAnswer(
-                        word: current,
-                        onSpeak: () => _tts.speak(current.japanese),
-                      )
-                    else
-                      const Text(
-                        'Que veut dire ce mot ? Comment se lit-il ?',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 15, color: AppColors.muted),
-                      ),
-                  ],
+    return LandscapeBackdrop(
+      landscape: const ReadingLandscape(),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                // Marges à l'intérieur de la zone qui défile : les ombres des
+                // cartes ne sont pas coupées sur les bords.
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ReadingPrompt(word: current),
+                      const SizedBox(height: 16),
+                      if (_answerVisible)
+                        ReadingAnswer(
+                          word: current,
+                          onSpeak: () => _tts.speak(current.japanese),
+                        )
+                      else
+                        const Text(
+                          'Que veut dire ce mot ? Comment se lit-il ?',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: AppColors.muted,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-            if (_answerVisible)
-              ResultButtons(
-                onFail: () => _recordAnswer(false),
-                onSuccess: () => _recordAnswer(true),
-              )
-            else
-              FrostButton(
-                label: 'Voir la réponse',
-                onPressed: () => setState(() => _answerVisible = true),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _answerVisible
+                    ? ResultButtons(
+                        onFail: () => _recordAnswer(false),
+                        onSuccess: () => _recordAnswer(true),
+                      )
+                    : FrostButton(
+                        label: 'Voir la réponse',
+                        onPressed: () => setState(() => _answerVisible = true),
+                      ),
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -91,7 +91,8 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
   /// Question en grand, avant de dévoiler la réponse.
   Widget _buildPrompt() {
     return PromptCard(
-      extraDecoration: const OrigamiCrane(width: 60, height: 46),
+      extraDecoration: const OrigamiCrane(),
+      extraBottom: 11,
       minHeight: 190,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -108,7 +109,7 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
             style: const TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
-              color: AppColors.primary,
+              color: AppColors.navy,
               height: 1.25,
             ),
           ),
@@ -153,8 +154,7 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
           stops: [0, 0.45],
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-        boxShadow: AppColors.softShadow,
+        boxShadow: AppColors.paperShadow,
       ),
       padding: const EdgeInsets.fromLTRB(18, 18, 14, 16),
       child: Column(
@@ -181,7 +181,8 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
                       phrase.romanji,
                       style: const TextStyle(
                         fontSize: 16,
-                        color: AppColors.navy,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
                       ),
                     ),
                   ],
@@ -200,6 +201,7 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
               icon: Icons.assignment_outlined,
               title: 'Contexte',
               text: phrase.context,
+              trailing: const OrigamiCrane(width: 50),
             ),
           ],
           if (phrase.dialog.isNotEmpty) ...[
@@ -220,48 +222,54 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
     if (widget.phrases.isEmpty) {
       return const Center(child: Text('Aucune phrase disponible.'));
     }
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                padding: const EdgeInsets.only(bottom: 8),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 220),
-                  child: _answerVisible
-                      ? Column(
-                          key: const ValueKey('answer'),
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _buildQuestionRecap(),
-                            const SizedBox(height: 12),
-                            _buildAnswer(),
-                          ],
-                        )
-                      : KeyedSubtree(
-                          key: ValueKey(_currentPhrase),
-                          child: _buildPrompt(),
-                        ),
+    return LandscapeBackdrop(
+      landscape: const PhrasesLandscape(),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                // Marges à l'intérieur de la zone qui défile : les ombres des
+                // cartes ne sont pas coupées sur les bords.
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    child: _answerVisible
+                        ? Column(
+                            key: const ValueKey('answer'),
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _buildQuestionRecap(),
+                              const SizedBox(height: 12),
+                              _buildAnswer(),
+                            ],
+                          )
+                        : KeyedSubtree(
+                            key: ValueKey(_currentPhrase),
+                            child: _buildPrompt(),
+                          ),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-            if (_answerVisible)
-              ResultButtons(
-                onFail: () => _recordAnswerResult(false),
-                onSuccess: () => _recordAnswerResult(true),
-              )
-            else
-              FrostButton(
-                label: 'Voir la réponse',
-                onPressed: () => setState(() => _answerVisible = true),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _answerVisible
+                    ? ResultButtons(
+                        onFail: () => _recordAnswerResult(false),
+                        onSuccess: () => _recordAnswerResult(true),
+                      )
+                    : FrostButton(
+                        label: 'Voir la réponse',
+                        onPressed: () => setState(() => _answerVisible = true),
+                      ),
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );

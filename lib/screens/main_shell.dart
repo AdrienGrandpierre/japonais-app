@@ -10,6 +10,7 @@ import '../models/phrase.dart';
 import '../models/reading_word.dart';
 import '../theme/app_theme.dart';
 import 'home_page.dart';
+import 'launch_view.dart';
 import 'phrases/phrases_section.dart';
 import 'reading/reading_section.dart';
 import 'settings/settings_page.dart';
@@ -137,7 +138,7 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(body: LaunchView());
     }
 
     // Retour depuis un autre onglet : revenir à l'Accueil au lieu de fermer l'app.
@@ -147,20 +148,17 @@ class _MainShellState extends State<MainShell> {
         if (!didPop) _goHome();
       },
       child: Scaffold(
+        // Le corps passe sous la barre du bas : les paysages y glissent.
+        // Les pages gardent leur contenu au-dessus grâce au padding bas.
+        extendBody: true,
         body: IndexedStack(
           index: _section.index,
           children: [for (final s in AppSection.values) _buildSection(s)],
         ),
         bottomNavigationBar: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.1),
-                blurRadius: 16,
-                offset: const Offset(0, -2),
-              ),
-            ],
+          decoration: const BoxDecoration(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            boxShadow: AppColors.navBarShadow,
           ),
           child: ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),

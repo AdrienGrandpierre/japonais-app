@@ -5,6 +5,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../models/reading_word.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/decorations.dart';
 import '../../widgets/reading_word_views.dart';
 import '../../widgets/ui_kit.dart';
 
@@ -147,8 +148,8 @@ class _ReadingChoicePageState extends State<ReadingChoicePage>
             choice.romanji,
             style: const TextStyle(
               fontSize: 15,
-              fontWeight: FontWeight.w700,
-              color: AppColors.navy,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primary,
             ),
           ),
           Text(
@@ -168,41 +169,60 @@ class _ReadingChoicePageState extends State<ReadingChoicePage>
       return const Center(child: Text('Aucun mot disponible.'));
     }
 
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ReadingPrompt(word: current),
-                    const SizedBox(height: 16),
-                    for (var i = 0; i < _choices.length; i++) _buildChoice(i),
-                    if (_answered) ...[
-                      const SizedBox(height: 4),
-                      ReadingAnswer(
-                        word: current,
-                        correct: _selectedIndex == _correctIndex,
-                        onSpeak: () => _tts.speak(current.japanese),
-                      ),
+    // Paysage seulement sur la question : 48 px plus bas que d'habitude
+    // pour que la pagode ne touche pas la dernière réponse.
+    return LandscapeBackdrop(
+      landscape: const ReadingLandscape(),
+      sink: 48,
+      visible: !_answered,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                // Marges à l'intérieur de la zone qui défile : les ombres des
+                // cartes et les pétales ne sont pas coupés sur les bords.
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ReadingPrompt(word: current),
+                      const SizedBox(height: 16),
+                      for (var i = 0; i < _choices.length; i++) _buildChoice(i),
+                      if (_answered) ...[
+                        const SizedBox(height: 4),
+                        ReadingAnswer(
+                          word: current,
+                          correct: _selectedIndex == _correctIndex,
+                          onSpeak: () => _tts.speak(current.japanese),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-            FrostButton(
-              label: 'Suivant',
-              icon: Icons.arrow_forward_rounded,
-              onPressed: _answered ? _nextQuestion : null,
-            ),
-          ],
+              // Masqué tant qu'on n'a pas répondu, sa place reste réservée.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Visibility(
+                  visible: _answered,
+                  maintainSize: true,
+                  maintainAnimation: true,
+                  maintainState: true,
+                  child: FrostButton(
+                    label: 'Suivant',
+                    icon: Icons.arrow_forward_rounded,
+                    onPressed: _answered ? _nextQuestion : null,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

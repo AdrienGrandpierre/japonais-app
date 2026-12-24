@@ -70,18 +70,13 @@ class SettingsPage extends StatelessWidget {
       body: Column(
         children: [
           SectionHeader(title: 'Paramètres', onBack: onBack),
+          // Petit jardin (étang, cerisier, lanterne) collé en bas, 14 px
+          // sous le haut de la barre du bas.
           Expanded(
-            child: Stack(
-              children: [
-                // Petit jardin (étang, cerisier, lanterne) collé en bas.
-                const Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: GardenScene(),
-                ),
-                _buildList(context),
-              ],
+            child: LandscapeBackdrop(
+              landscape: const GardenScene(),
+              sink: 14,
+              child: _buildList(context),
             ),
           ),
         ],
@@ -91,7 +86,12 @@ class SettingsPage extends StatelessWidget {
 
   Widget _buildList(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        24 + MediaQuery.paddingOf(context).bottom,
+      ),
       children: [
         const CategoryTitle('Progression'),
         const SizedBox(height: 10),
@@ -157,6 +157,7 @@ class _SettingsRow extends StatelessWidget {
               decoration: const BoxDecoration(
                 color: AppColors.primarySoft,
                 shape: BoxShape.circle,
+                boxShadow: AppColors.paperShadowLight,
               ),
               child: Icon(icon, color: AppColors.primary, size: 20),
             ),

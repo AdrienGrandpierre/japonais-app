@@ -62,8 +62,14 @@ class _ReadingListPageState extends State<ReadingListPage>
               width: 50,
               height: 50,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
+                // Teinte opaque (équivalent de 12 % sur blanc) : l'ombre ne
+                // doit pas transparaître sous la pastille.
+                color: Color.alphaBlend(
+                  color.withValues(alpha: 0.12),
+                  Colors.white,
+                ),
                 borderRadius: BorderRadius.circular(14),
+                boxShadow: AppColors.paperShadowLight,
               ),
               child: Icon(icon, color: color, size: 28),
             ),

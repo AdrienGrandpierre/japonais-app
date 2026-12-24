@@ -16,6 +16,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.7
 
 flutter:
   uses-material-design: true
@@ -23,3 +25,26 @@ flutter:
     - assets/phrases.json
     - assets/verbs.json
     - assets/reading.json
+
+# Icône de l'app : générée par `dart run flutter_launcher_icons`.
+# Les fichiers source restent dans hanaso-assets/ (pas dans les assets).
+flutter_launcher_icons:
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  image_path: "hanaso-assets/icone/icone_1024.png"
+  adaptive_icon_background: "hanaso-assets/icone/android_fond.png"
+  adaptive_icon_foreground: "hanaso-assets/icone/android_premier_plan.png"
+
+# Écran de lancement natif : généré par `dart run flutter_native_splash:create`.
+# Décor seul (sans logo) : le vrai logo apparaît dans l'écran de chargement
+# Flutter (LaunchView), qui prend le relais dès le premier affichage.
+flutter_native_splash:
+  android: true
+  ios: true
+  web: false
+  background_image: "hanaso-assets/lancement/lancement_fond.png"
+  android_12:
+    image: "hanaso-assets/lancement/android12_icone.png"
+    color: "#E1EDFA"
+    icon_background_color: "#3FA0DA"

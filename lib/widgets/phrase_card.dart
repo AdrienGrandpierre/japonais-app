@@ -66,7 +66,8 @@ class _PhraseCardState extends State<PhraseCard> {
                         phrase.romanji,
                         style: const TextStyle(
                           fontSize: 13,
-                          color: AppColors.muted,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -195,7 +196,7 @@ class PhraseDialogView extends StatelessWidget {
                         line.romanji,
                         style: const TextStyle(
                           fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w600,
                           color: AppColors.primary,
                         ),
                       ),

@@ -16,7 +16,7 @@ class ReadingPrompt extends StatelessWidget {
     return PromptCard(
       minHeight: 170,
       // Lanterne d'izakaya : le mot se lit comme une enseigne.
-      hangingDecoration: const Chochin(width: 46, height: 82),
+      hangingDecoration: const Chochin(),
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
@@ -61,7 +61,7 @@ class ReadingAnswer extends StatelessWidget {
                     word.romanji,
                     style: const TextStyle(
                       fontSize: 18,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.primary,
                     ),
                   ),
@@ -77,7 +77,7 @@ class ReadingAnswer extends StatelessWidget {
                 ],
               ),
             ),
-            SpeakButton(onPressed: onSpeak, size: 44),
+            SpeakButton(onPressed: onSpeak),
           ],
         ),
         if (word.context.isNotEmpty) ...[
@@ -89,6 +89,9 @@ class ReadingAnswer extends StatelessWidget {
             icon: Icons.assignment_outlined,
             title: 'Où on le voit',
             text: word.context,
+            // Éventail sur la carte de Lecture normal seulement : la carte
+            // « Réponse correcte » du mode facile n'a pas la place.
+            trailing: correct == null ? const Sensu(width: 56) : null,
           ),
         ],
       ],

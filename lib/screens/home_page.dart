@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../models/phrase.dart';
@@ -29,7 +31,9 @@ class HomePage extends StatelessWidget {
       for (final word in readingWords) readingPerformance[word.key] ?? 0,
     ];
 
-    // Le paysage remplit l'espace restant, collé en bas (défile si l'écran est petit).
+    // Le paysage remplit l'espace restant, collé en bas (défile si l'écran est
+    // petit) ; son bas passe 14 px sous le haut de la barre du bas.
+    final sink = max(0.0, MediaQuery.paddingOf(context).bottom - 14);
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
@@ -46,13 +50,13 @@ class HomePage extends StatelessWidget {
             ],
           ),
         ),
-        const SliverFillRemaining(
+        SliverFillRemaining(
           hasScrollBody: false,
           child: Align(
             alignment: Alignment.bottomCenter,
             child: Padding(
-              padding: EdgeInsets.only(top: 8),
-              child: HomeLandscape(),
+              padding: EdgeInsets.only(top: 8, bottom: sink),
+              child: const HomeLandscape(),
             ),
           ),
         ),
@@ -79,11 +83,7 @@ class _HomeHeader extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          Positioned(
-            right: -6,
-            top: topInset,
-            child: const SakuraBranch(width: 210, height: 92),
-          ),
+          Positioned(right: -6, top: topInset, child: const SakuraBranch()),
           Positioned(
             left: 20,
             top: topInset + 14,
@@ -166,19 +166,11 @@ class _ProgressCard extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: _ProgressRing(
-                    label: 'Phrases',
-                    scores: phraseScores,
-                    color: AppColors.primaryLight,
-                  ),
+                  child: _ProgressRing(label: 'Phrases', scores: phraseScores),
                 ),
                 const VerticalDivider(width: 1),
                 Expanded(
-                  child: _ProgressRing(
-                    label: 'Lecture',
-                    scores: readingScores,
-                    color: const Color(0xFF34B3A0),
-                  ),
+                  child: _ProgressRing(label: 'Lecture', scores: readingScores),
                 ),
               ],
             ),
@@ -191,15 +183,10 @@ class _ProgressCard extends StatelessWidget {
 
 /// Anneau de progression : part des éléments maîtrisés (4 réussites d'affilée).
 class _ProgressRing extends StatelessWidget {
-  const _ProgressRing({
-    required this.label,
-    required this.scores,
-    required this.color,
-  });
+  const _ProgressRing({required this.label, required this.scores});
 
   final String label;
   final List<int> scores;
-  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -208,29 +195,20 @@ class _ProgressRing extends StatelessWidget {
     final ratio = scores.isEmpty ? 0.0 : mastered / scores.length;
     return Column(
       children: [
-        SizedBox.square(
-          dimension: 76,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              CircularProgressIndicator(
-                value: ratio,
-                strokeWidth: 8,
-                strokeCap: StrokeCap.round,
-                backgroundColor: const Color(0xFFE8EEF5),
-                color: color,
-              ),
-              Center(
-                child: Text(
-                  '${(ratio * 100).round()}%',
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.navy,
-                  ),
-                ),
-              ),
-            ],
+        ProgressRing(
+          value: ratio,
+          size: 76,
+          strokeWidth: 8,
+          gradient: AppColors.pillGradient,
+          raised: true,
+          bloom: true,
+          child: Text(
+            '${(ratio * 100).round()}%',
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: AppColors.navy,
+            ),
           ),
         ),
         const SizedBox(height: 8),

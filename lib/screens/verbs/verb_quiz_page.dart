@@ -78,7 +78,7 @@ class _VerbQuizPageState extends State<VerbQuizPage>
   Widget _buildSpeakButton(String text) {
     return Padding(
       padding: const EdgeInsets.only(left: 8),
-      child: SpeakButton(onPressed: () => _tts.speak(text), size: 38),
+      child: SpeakButton(onPressed: () => _tts.speak(text)),
     );
   }
 
@@ -157,6 +157,12 @@ class _VerbQuizPageState extends State<VerbQuizPage>
     endingRomanji: form.endingRomanji,
   );
 
+  /// Style du rōmaji : bleu d'accent, graisse 600 (partout dans l'app).
+  static const _romanjiStyle = TextStyle(
+    fontWeight: FontWeight.w600,
+    color: AppColors.primary,
+  );
+
   /// Mot avec sa terminaison (donnée par verbs.json) en gras et couleur sombre.
   /// Sans terminaison (ou introuvable), le mot est affiché tel quel.
   TextSpan _withEnding(
@@ -186,6 +192,28 @@ class _VerbQuizPageState extends State<VerbQuizPage>
     );
   }
 
+  /// Rōmaji en bleu : graisse 600, ou radical 400 + terminaison 700 quand
+  /// la terminaison est mise en avant (Ne**masen**).
+  TextSpan _romanjiWithEnding(String word, String? ending, double fontSize) {
+    final style = _romanjiStyle.copyWith(fontSize: fontSize);
+    final start = ending == null || ending.isEmpty
+        ? -1
+        : word.toLowerCase().lastIndexOf(ending.toLowerCase());
+    if (start < 0) return TextSpan(text: word, style: style);
+    final end = start + ending!.length;
+    return TextSpan(
+      style: style.copyWith(fontWeight: FontWeight.w400),
+      children: [
+        TextSpan(text: word.substring(0, start)),
+        TextSpan(
+          text: word.substring(start, end),
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        TextSpan(text: word.substring(end)),
+      ],
+    );
+  }
+
   void _onChoiceTap(int index) {
     if (_answered) return;
     setState(() => _selectedIndex = index);
@@ -207,11 +235,12 @@ class _VerbQuizPageState extends State<VerbQuizPage>
     return ChoiceState.dimmed;
   }
 
-  Widget _buildChip(String label, Color color) {
+  Widget _buildChip(String label, (Color, Color) colors) {
+    final (text, background) = colors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        color: background,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
@@ -219,31 +248,29 @@ class _VerbQuizPageState extends State<VerbQuizPage>
         style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w600,
-          color: color,
+          color: text,
         ),
       ),
     );
   }
 
   Widget _buildFormBadge(ThemeData theme) {
+    const blue = (AppColors.chipBlueText, AppColors.chipBlueSoft);
     final register = _targetForm.register;
-    final registerColor = switch (register) {
-      'poli' => AppColors.primary,
-      'familier' => AppColors.orange,
+    final registerColors = switch (register) {
+      'poli' => blue,
+      'familier' => (AppColors.familiarText, AppColors.familiarSoft),
       _ => null,
     };
     return Wrap(
       spacing: 8,
       alignment: WrapAlignment.center,
       children: [
-        _buildChip(
-          _targetForm.label.replaceAll(_registerSuffix, ''),
-          theme.colorScheme.primary,
-        ),
-        if (registerColor != null)
+        _buildChip(_targetForm.label.replaceAll(_registerSuffix, ''), blue),
+        if (registerColors != null)
           _buildChip(
             '${register[0].toUpperCase()}${register.substring(1)}',
-            registerColor,
+            registerColors,
           ),
       ],
     );
@@ -277,14 +304,7 @@ class _VerbQuizPageState extends State<VerbQuizPage>
             theme,
           ),
         ),
-        Text.rich(
-          _withEnding(
-            choice.romanji,
-            choice.endingRomanji,
-            const TextStyle(fontSize: 16, color: AppColors.muted),
-            theme,
-          ),
-        ),
+        Text.rich(_romanjiWithEnding(choice.romanji, choice.endingRomanji, 16)),
       ],
     );
   }
@@ -292,9 +312,15 @@ class _VerbQuizPageState extends State<VerbQuizPage>
   /// Terminaison de la forme + verbe au dictionnaire (formes conjuguées).
   Widget _buildEndingInfo(_VerbChoice choice, ThemeData theme) {
     final ending = choice.ending ?? '';
-    final dictionary = Text(
-      '${_currentVerb.japanese}   ${_currentVerb.romanji} — ${_currentVerb.french}',
-      style: const TextStyle(fontSize: 14, color: AppColors.muted),
+    final dictionary = Text.rich(
+      TextSpan(
+        style: const TextStyle(fontSize: 14, color: AppColors.muted),
+        children: [
+          TextSpan(text: '${_currentVerb.japanese}   '),
+          TextSpan(text: _currentVerb.romanji, style: _romanjiStyle),
+          TextSpan(text: ' — ${_currentVerb.french}'),
+        ],
+      ),
     );
     if (ending.isEmpty) {
       return InfoBlock(
@@ -322,7 +348,7 @@ class _VerbQuizPageState extends State<VerbQuizPage>
                 ),
                 TextSpan(
                   text: '   -${choice.endingRomanji}',
-                  style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                  style: _romanjiStyle.copyWith(fontSize: 14),
                 ),
               ],
             ),
@@ -337,9 +363,17 @@ class _VerbQuizPageState extends State<VerbQuizPage>
   Widget _buildPrompt(ThemeData theme) {
     const onContainer = AppColors.navy;
     final easy = _difficulty == VerbDifficulty.easy;
+    // Un objet par difficulté, posé devant les vagues du coin bas droit.
+    final (decoration, right, bottom) = switch (_difficulty) {
+      VerbDifficulty.easy => (const Torii(), 8.0, 5.0),
+      VerbDifficulty.normal => (const Daruma(), 8.0, 10.0),
+      VerbDifficulty.hard => (const Koi(), 4.0, 3.0),
+    };
     return PromptCard(
       minHeight: easy ? 130 : 150,
-      extraDecoration: easy ? const Torii(width: 52, height: 44) : null,
+      extraDecoration: decoration,
+      extraRight: right,
+      extraBottom: bottom,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: switch (_difficulty) {
@@ -376,10 +410,7 @@ class _VerbQuizPageState extends State<VerbQuizPage>
                 const SizedBox(width: 8),
                 Text(
                   _currentVerb.romanji,
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: onContainer.withValues(alpha: 0.75),
-                  ),
+                  style: _romanjiStyle.copyWith(fontSize: 15),
                 ),
               ],
             ),
@@ -428,15 +459,10 @@ class _VerbQuizPageState extends State<VerbQuizPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text.rich(
-            _withEnding(
+            _romanjiWithEnding(
               choice.romanji,
               _answered ? choice.endingRomanji : null,
-              const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: AppColors.navy,
-              ),
-              theme,
+              15,
             ),
           ),
           if (_answered)
@@ -457,10 +483,10 @@ class _VerbQuizPageState extends State<VerbQuizPage>
         children: [
           Text(
             form.label,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: theme.colorScheme.primary,
+              color: AppColors.muted,
             ),
           ),
           Text.rich(
@@ -475,10 +501,7 @@ class _VerbQuizPageState extends State<VerbQuizPage>
                 ),
                 TextSpan(
                   text: '  ${form.romanji}',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                  style: _romanjiStyle.copyWith(fontSize: 14),
                 ),
               ],
             ),
@@ -575,9 +598,9 @@ class _VerbQuizPageState extends State<VerbQuizPage>
                     ),
                     Text(
                       _targetForm.example.romanji,
-                      style: const TextStyle(
+                      style: _romanjiStyle.copyWith(
                         fontSize: 14,
-                        color: AppColors.muted,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -607,38 +630,55 @@ class _VerbQuizPageState extends State<VerbQuizPage>
     }
 
     final theme = Theme.of(context);
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                controller: _scrollController,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildPrompt(theme),
-                    const SizedBox(height: 16),
-                    for (var i = 0; i < _choices.length; i++)
-                      _buildChoice(i, theme),
-                    if (_answered) ...[
-                      const SizedBox(height: 4),
-                      _buildFeedback(theme),
+    // Paysage seulement sur la question : la correction remplit l'écran.
+    return LandscapeBackdrop(
+      landscape: const VerbsLandscape(),
+      visible: !_answered,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                // Marges à l'intérieur de la zone qui défile : les ombres des
+                // cartes et les pétales ne sont pas coupés sur les bords.
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildPrompt(theme),
+                      const SizedBox(height: 16),
+                      for (var i = 0; i < _choices.length; i++)
+                        _buildChoice(i, theme),
+                      if (_answered) ...[
+                        const SizedBox(height: 4),
+                        _buildFeedback(theme),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-            FrostButton(
-              label: 'Suivant',
-              icon: Icons.arrow_forward_rounded,
-              onPressed: _answered ? _nextQuestion : null,
-            ),
-          ],
+              // Masqué tant qu'on n'a pas répondu, sa place reste réservée.
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Visibility(
+                  visible: _answered,
+                  maintainSize: true,
+                  maintainAnimation: true,
+                  maintainState: true,
+                  child: FrostButton(
+                    label: 'Suivant',
+                    icon: Icons.arrow_forward_rounded,
+                    onPressed: _answered ? _nextQuestion : null,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

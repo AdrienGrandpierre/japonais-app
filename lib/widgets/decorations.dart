@@ -1,138 +1,1158 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'paper_art.dart';
 
-/// Décors dessinés (pas d'images) : branche de sakura, vagues seigaiha,
-/// mont Fuji, pagode, torii, grue en origami, chōchin, omamori, lanterne en pierre,
-/// jardin des Paramètres.
+/// Décors dessinés en « papier découpé » (pas d'images) : branche de sakura,
+/// grue, torii, chōchin, omamori, daruma, carpe koï, éventail, fleur et
+/// pétales, paysages des écrans ; plus les vagues seigaiha.
+/// Les nombres viennent des SVG de la maquette (`hanaso-assets/illustrations/svg/`),
+/// rendus par le moteur de `paper_art.dart`.
 
-/// Branche de cerisier en fleurs, qui part du bord droit (ou gauche si [mirrored]).
+const _petite = PaperShadow.petite;
+const _grande = PaperShadow.grande;
+const _ink = Color(0xFF2E3646);
+const _vermilion = Color(0xFFDB5145);
+const _bark = Color(0xFF6E4C40);
+
+// ---------------------------------------------------------------------------
+// Branche de cerisier
+// ---------------------------------------------------------------------------
+
+final _branchNodes = <PaperNode>[
+  PaperGroup([
+    PaperShape.d(
+      'M206 11C150 16 90 34 22 56',
+      stroke: _bark,
+      strokeWidth: 4,
+      roundCap: true,
+    ),
+    PaperShape.d(
+      'M126 20C108 10 94 6 78 3M84 33C82 46 72 58 64 70M174 16C170 32 162 44 150 52',
+      stroke: _bark,
+      strokeWidth: 2.4,
+      roundCap: true,
+    ),
+  ], shadow: _petite),
+  paperFlower(
+    21,
+    57,
+    rotate: 8,
+    cy: 8.1,
+    rx: 5.0,
+    ry: 6.3,
+    heart: 3.1,
+    dot: 1.4,
+  ),
+  paperFlower(
+    46,
+    41,
+    rotate: 30,
+    cy: 5.8,
+    rx: 3.6,
+    ry: 4.5,
+    heart: 2.2,
+    dot: 1.0,
+  ),
+  paperFlower(
+    59,
+    75,
+    rotate: 15,
+    cy: 7.5,
+    rx: 4.7,
+    ry: 5.9,
+    heart: 2.9,
+    dot: 1.3,
+  ),
+  paperFlower(80, 3, cy: 7.0, rx: 4.3, ry: 5.4, heart: 2.6, dot: 1.2),
+  paperFlower(
+    111,
+    25,
+    rotate: 20,
+    cy: 8.7,
+    rx: 5.4,
+    ry: 6.8,
+    heart: 3.3,
+    dot: 1.5,
+  ),
+  paperFlower(
+    147,
+    55,
+    rotate: 5,
+    cy: 8.1,
+    rx: 5.0,
+    ry: 6.3,
+    heart: 3.1,
+    dot: 1.4,
+  ),
+  paperFlower(
+    185,
+    27,
+    rotate: 25,
+    cy: 6.4,
+    rx: 4.0,
+    ry: 5.0,
+    heart: 2.4,
+    dot: 1.1,
+  ),
+  PaperShape.circle(101, 11, 3, fill: const Color(0xFFE0708F)),
+  PaperShape.circle(164, 66, 3, fill: const Color(0xFFE0708F)),
+  paperPetal(33, 14, 35),
+  paperPetal(6, 83, 35),
+  paperPetal(122, 84, 35),
+];
+
+/// Branche de cerisier en fleurs, qui part du bord droit (ou gauche si
+/// [mirrored]). Taille de référence : 200 × 92.
 class SakuraBranch extends StatelessWidget {
   const SakuraBranch({
     super.key,
-    this.width = 150,
-    this.height = 70,
+    this.width = 200,
+    this.height,
     this.mirrored = false,
   });
 
   final double width;
-  final double height;
+  final double? height;
   final bool mirrored;
 
   @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: CustomPaint(
-        size: Size(width, height),
-        painter: _SakuraBranchPainter(mirrored),
+  Widget build(BuildContext context) => PaperArt(
+    viewBox: const Rect.fromLTWH(0, 0, 200, 92),
+    nodes: _branchNodes,
+    width: width,
+    height: height,
+    mirrored: mirrored,
+  );
+}
+
+/// Fleur de cerisier seule (cercle de progression à 100 %). 34 × 36.
+class SakuraBloom extends StatelessWidget {
+  const SakuraBloom({super.key, this.width = 34});
+
+  final double width;
+
+  static final _nodes = <PaperNode>[
+    paperFlower(
+      0,
+      0,
+      rotate: 10,
+      cy: 8.1,
+      rx: 5.0,
+      ry: 6.3,
+      heart: 3.1,
+      dot: 1.4,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) => PaperArt(
+    viewBox: const Rect.fromLTWH(-17, -17, 34, 36),
+    nodes: _nodes,
+    width: width,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Petits objets des cartes
+// ---------------------------------------------------------------------------
+
+/// Grue en origami rose (cartes Phrases). 70 × 56.
+class OrigamiCrane extends StatelessWidget {
+  const OrigamiCrane({super.key, this.width = 70, this.height});
+
+  final double width;
+  final double? height;
+
+  static final _nodes = <PaperNode>[
+    PaperGroup([
+      PaperShape.d('M286 146l-3-5 4-7 5 4z', fill: const Color(0xFFD9688A)),
+      PaperShape.d(
+        'M284 138L291 135 322 163 302 161z',
+        fill: const Color(0xFFE98CA6),
       ),
-    );
-  }
-}
-
-class _SakuraBranchPainter extends CustomPainter {
-  _SakuraBranchPainter(this.mirrored);
-
-  final bool mirrored;
+      PaperShape.d('M304 127L302 160H316z', fill: const Color(0xFFFBD3DE)),
+      PaperShape.d('M333 127L314 156 323 162z', fill: const Color(0xFFE98CA6)),
+      PaperShape.d('M342 137L322 163 328 164z', fill: const Color(0xFFD9688A)),
+      PaperShape.d('M300 161H328L313 171z', fill: const Color(0xFFD9688A)),
+    ], shadow: _petite),
+  ];
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    if (mirrored) {
-      canvas.translate(w, 0);
-      canvas.scale(-1, 1);
-    }
+  Widget build(BuildContext context) => PaperArt(
+    viewBox: const Rect.fromLTWH(278, 122, 70, 56),
+    nodes: _nodes,
+    width: width,
+    height: height,
+  );
+}
 
-    final branch = Paint()
-      ..color = AppColors.branch
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
+/// Portique torii (carte Verbes facile). 62 × 56.
+class Torii extends StatelessWidget {
+  const Torii({super.key, this.width = 62, this.height});
 
-    final main = Path()
-      ..moveTo(w * 1.02, h * 0.12)
-      ..quadraticBezierTo(w * 0.6, h * 0.2, w * 0.12, h * 0.62);
-    canvas.drawPath(main, branch..strokeWidth = max(2.2, h * 0.045));
+  final double width;
+  final double? height;
 
-    final twigs = [
-      Path()
-        ..moveTo(w * 0.62, h * 0.22)
-        ..quadraticBezierTo(w * 0.52, h * 0.08, w * 0.4, h * 0.04),
-      Path()
-        ..moveTo(w * 0.42, h * 0.36)
-        ..quadraticBezierTo(w * 0.38, h * 0.62, w * 0.3, h * 0.82),
-      Path()
-        ..moveTo(w * 0.85, h * 0.16)
-        ..quadraticBezierTo(w * 0.82, h * 0.45, w * 0.72, h * 0.6),
-    ];
-    for (final twig in twigs) {
-      canvas.drawPath(twig, branch..strokeWidth = max(1.2, h * 0.025));
-    }
-
-    final r = h * 0.13;
-    const flowers = [
-      (0.12, 0.62, 1.0),
-      (0.4, 0.04, 0.9),
-      (0.3, 0.82, 0.95),
-      (0.72, 0.6, 1.05),
-      (0.55, 0.28, 1.1),
-      (0.9, 0.3, 0.85),
-      (0.24, 0.45, 0.75),
-    ];
-    for (final (dx, dy, scale) in flowers) {
-      _drawFlower(canvas, Offset(w * dx, h * dy), r * scale, dx * 7);
-    }
-
-    final bud = Paint()..color = AppColors.sakuraDeep;
-    canvas.drawCircle(Offset(w * 0.5, h * 0.12), r * 0.28, bud);
-    canvas.drawCircle(Offset(w * 0.8, h * 0.72), r * 0.25, bud);
-
-    // Pétales qui tombent.
-    final petal = Paint()..color = AppColors.sakura.withValues(alpha: 0.8);
-    for (final (dx, dy) in const [(0.05, 0.9), (0.6, 0.92), (0.18, 0.15)]) {
-      canvas.save();
-      canvas.translate(w * dx, h * dy);
-      canvas.rotate(0.6);
-      canvas.drawOval(
-        Rect.fromCenter(center: Offset.zero, width: r * 0.7, height: r * 0.4),
-        petal,
-      );
-      canvas.restore();
-    }
-  }
-
-  void _drawFlower(Canvas canvas, Offset center, double r, double rotation) {
-    final petal = Paint()..color = AppColors.sakura;
-    final edge = Paint()
-      ..color = AppColors.sakuraDeep.withValues(alpha: 0.45)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.6;
-    for (var i = 0; i < 5; i++) {
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      canvas.rotate(rotation + i * 2 * pi / 5);
-      final rect = Rect.fromCenter(
-        center: Offset(0, -r * 0.55),
-        width: r * 0.8,
-        height: r * 1.0,
-      );
-      canvas.drawOval(rect, petal);
-      canvas.drawOval(rect, edge);
-      canvas.restore();
-    }
-    canvas.drawCircle(center, r * 0.22, Paint()..color = AppColors.sakuraDeep);
-    canvas.drawCircle(
-      center,
-      r * 0.1,
-      Paint()..color = const Color(0xFFF7D774),
-    );
-  }
+  static final _nodes = <PaperNode>[
+    PaperGroup([
+      PaperShape.d('M302 90h5v29h-5zM327 90h5v29h-5z', fill: _vermilion),
+      PaperShape.d(
+        'M294 84h46v5h-46zM295 95h44v4h-44zM314.500 89h5v6h-5z',
+        fill: _vermilion,
+      ),
+      PaperShape.d('M291 78Q317 86 343 78L340 84H294z', fill: _ink),
+      PaperShape.d('M300 116h9v6h-9zM326 116h9v6h-9z', fill: _ink),
+    ], shadow: _petite),
+  ];
 
   @override
-  bool shouldRepaint(_SakuraBranchPainter old) => old.mirrored != mirrored;
+  Widget build(BuildContext context) => PaperArt(
+    viewBox: const Rect.fromLTWH(286, 72, 62, 56),
+    nodes: _nodes,
+    width: width,
+    height: height,
+  );
 }
+
+/// Daruma (carte Verbes normal, bandeaux « Raté ! »). 64 × 64.
+class Daruma extends StatelessWidget {
+  const Daruma({super.key, this.width = 64, this.height});
+
+  final double width;
+  final double? height;
+
+  static final _nodes = <PaperNode>[
+    PaperGroup(
+      [
+        PaperShape.d(
+          'M0-27C17-27 27-14 27 3C27 18 16 25 0 25S-27 18-27 3C-27-14-17-27 0-27Z',
+          fill: _vermilion,
+        ),
+        PaperShape.d(
+          'M0-17C12-19 19-12 18-3C17 5 9 8 0 7C-9 8-17 5-18-3C-19-12-12-19 0-17Z',
+          fill: const Color(0xFFFFF6EC),
+        ),
+        PaperShape.d(
+          'M-14-9Q-9-15-2-10M14-9Q9-15 2-10',
+          stroke: _ink,
+          strokeWidth: 3,
+          roundCap: true,
+        ),
+        PaperShape.circle(-7.5, -4, 3.6, fill: Colors.white, stroke: _ink),
+        PaperShape.circle(7.5, -4, 3.6, fill: Colors.white, stroke: _ink),
+        PaperShape.circle(-7.5, -4, 1.6, fill: _ink),
+        PaperShape.circle(7.5, -4, 1.6, fill: _ink),
+        PaperShape.d(
+          'M-4 3Q0 5 4 3',
+          stroke: _vermilion,
+          strokeWidth: 1.5,
+          roundCap: true,
+        ),
+        PaperShape.d(
+          'M-19 11Q-13 21-5 21M19 11Q13 21 5 21M0 12v9M-5 15h10',
+          stroke: const Color(0xFFFBD28E),
+          strokeWidth: 2,
+          roundCap: true,
+        ),
+      ],
+      dx: 316,
+      dy: 158,
+      shadow: _grande,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) => PaperArt(
+    viewBox: const Rect.fromLTWH(284, 126, 64, 64),
+    nodes: _nodes,
+    width: width,
+    height: height,
+  );
+}
+
+/// Carpe koï, déjà inclinée de -38° (carte Verbes difficile). 76 × 74.
+class Koi extends StatelessWidget {
+  const Koi({super.key, this.width = 76, this.height});
+
+  final double width;
+  final double? height;
+
+  static const _peach = Color(0xFFF7B79B);
+
+  static final _nodes = <PaperNode>[
+    PaperGroup(
+      [
+        PaperShape.d(
+          'M-19 0C-27-3-32-11-36-9C-36-4-33-1-31 1C-35 4-37 9-35 12C-29 12-24 6-19 3Z',
+          fill: _peach,
+        ),
+        PaperShape.d(
+          'M4-8C2-15-3-18-8-17C-7-12-5-9-3-7ZM4 8C2 15-3 18-8 17C-7 12-5 9-3 7Z',
+          fill: _peach,
+        ),
+        PaperShape.d(
+          'M30 0C28-8 16-11 5-10C-7-9-15-4-23 1C-15 5-7 9 5 10C16 11 28 8 30 0Z',
+          fill: Colors.white,
+        ),
+        PaperShape.d(
+          'M28-4C23-9 17-10 13-10Q10-1 17 4Q24 4 28-4ZM4-10C-3-10-8-7-12-5Q-10 4-2 5Q7 0 4-10ZM-14-3L-22 1-14 4Q-11 0-14-3Z',
+          fill: const Color(0xFFE8604A),
+        ),
+        PaperShape.circle(23, -4.5, 1.3, fill: _ink),
+        PaperShape.circle(23, 4.5, 1.3, fill: _ink),
+      ],
+      dx: 314,
+      dy: 108,
+      rotate: -38,
+      shadow: _grande,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) => PaperArt(
+    viewBox: const Rect.fromLTWH(276, 72, 76, 74),
+    nodes: _nodes,
+    width: width,
+    height: height,
+  );
+}
+
+/// Lanterne en papier (chōchin) suspendue (cartes Lecture). 54 × 90.
+class Chochin extends StatelessWidget {
+  const Chochin({super.key, this.width = 54, this.height});
+
+  final double width;
+  final double? height;
+
+  static final _nodes = <PaperNode>[
+    PaperGroup([
+      PaperShape.d('M311 0v10', stroke: _ink, strokeWidth: 1.3),
+      PaperShape.rect(290, 13, 42, 56, rx: 15, fill: const Color(0xFFE4645E)),
+      PaperShape.rect(303, 13, 16, 56, fill: const Color(0xFFF08D87)),
+      PaperShape.d(
+        'M290 27h42M290 37h42M290 47h42M290 57h42',
+        stroke: const Color(0xFFC94A46),
+        strokeWidth: .9,
+        opacity: .6,
+      ),
+      PaperShape.rect(298, 8, 26, 7, rx: 2, fill: _ink),
+      PaperShape.rect(300, 67, 22, 6, rx: 2, fill: _ink),
+      PaperShape.d('M309.500 73h3v4l2.500 5h-8l2.500-5z', fill: _vermilion),
+    ], shadow: _grande),
+    paperFlower(
+      311,
+      41,
+      cy: 5.8,
+      rx: 3.6,
+      ry: 4.5,
+      heart: 2.2,
+      dot: 1.0,
+      petal: Colors.white,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) => PaperArt(
+    viewBox: const Rect.fromLTWH(284, 0, 54, 90),
+    nodes: _nodes,
+    width: width,
+    height: height,
+  );
+}
+
+/// Amulette omamori, déjà penchée de 16° (correction Verbes). 76 × 100.
+class Omamori extends StatelessWidget {
+  const Omamori({super.key, this.width = 76, this.height});
+
+  final double width;
+  final double? height;
+
+  static const _pink = Color(0xFFF29BB0);
+
+  static final _nodes = <PaperNode>[
+    PaperGroup(
+      [
+        PaperShape.d(
+          'M-3-34C-14-52 14-58 9-36',
+          stroke: _pink,
+          strokeWidth: 3.5,
+        ),
+        PaperShape.d(
+          'M-17-34h34l8 9v52a5 5 0 0 1-5 5h-40a5 5 0 0 1-5-5v-52z',
+          fill: const Color(0xFF6E95DB),
+        ),
+        PaperShape.d(
+          'M-15-30h30l6 7v48h-42v-48z',
+          stroke: const Color(0xFFC3D8F6),
+          strokeWidth: 1.3,
+        ),
+        PaperShape.d(
+          'M-21 25v-8a7 7 0 0 1 14 0a7 7 0 0 1 14 0a7 7 0 0 1 14 0v8z'
+          'M-17 25v-6a3 3 0 0 1 6 0v6M-3 25v-6a3 3 0 0 1 6 0v6'
+          'M11 25v-6a3 3 0 0 1 6 0v6',
+          stroke: const Color(0xFFE6F0FD),
+          strokeWidth: 1.3,
+        ),
+        PaperShape.d('M-10-36q10-4 20 0l-2 6q-8-4-16 0z', fill: _pink),
+      ],
+      dx: 299,
+      dy: 50,
+      rotate: 16,
+      shadow: _grande,
+    ),
+    paperFlower(
+      299,
+      47,
+      rotate: 16,
+      cy: 7.5,
+      rx: 4.7,
+      ry: 5.9,
+      heart: 2.9,
+      dot: 1.3,
+      petal: const Color(0xFFFBDCE5),
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) => PaperArt(
+    viewBox: const Rect.fromLTWH(262, -8, 76, 100),
+    nodes: _nodes,
+    width: width,
+    height: height,
+  );
+}
+
+/// Éventail (sensu) bleu à fleurs (réponse Lecture normal). 78 × 52.
+class Sensu extends StatelessWidget {
+  const Sensu({super.key, this.width = 78, this.height});
+
+  final double width;
+  final double? height;
+
+  static const _dark = Color(0xFF6E95DB);
+  static const _light = Color(0xFF86A9E4);
+  static const _tipDark = Color(0xFFC3D8F6);
+  static const _tipLight = Color(0xFFDCE8FA);
+
+  static final _nodes = <PaperNode>[
+    PaperGroup([
+      PaperShape.d(
+        'M35 46L21 38.3M35 46L23.2 35.2M35 46L26.1 32.7M35 46L29.4 31'
+        'M35 46L33.1 30.1M35 46L36.9 30.1M35 46L40.6 31M35 46L43.9 32.7'
+        'M35 46L46.8 35.2M35 46L49 38.3',
+        stroke: _bark,
+        strokeWidth: 1.6,
+        roundCap: true,
+      ),
+      PaperShape.d('M-0.2 31.8L4.1 23.9L23.6 37.9L22 40.8Z', fill: _dark),
+      PaperShape.d('M4.1 23.9L10.2 17.2L25.9 35.4L23.6 37.9Z', fill: _light),
+      PaperShape.d('M10.2 17.2L17.6 12.2L28.6 33.5L25.9 35.4Z', fill: _dark),
+      PaperShape.d('M17.6 12.2L26.1 9.1L31.7 32.4L28.6 33.5Z', fill: _light),
+      PaperShape.d('M26.1 9.1L35 8L35 32L31.7 32.4Z', fill: _dark),
+      PaperShape.d('M35 8L43.9 9.1L38.3 32.4L35 32Z', fill: _light),
+      PaperShape.d('M43.9 9.1L52.4 12.2L41.4 33.5L38.3 32.4Z', fill: _dark),
+      PaperShape.d('M52.4 12.2L59.8 17.2L44.1 35.4L41.4 33.5Z', fill: _light),
+      PaperShape.d('M59.8 17.2L65.9 23.9L46.4 37.9L44.1 35.4Z', fill: _dark),
+      PaperShape.d('M65.9 23.9L70.2 31.8L48 40.8L46.4 37.9Z', fill: _light),
+      PaperShape.d('M-0.2 31.8L4.1 23.9L7.8 26.5L3.9 33.5Z', fill: _tipDark),
+      PaperShape.d('M4.1 23.9L10.2 17.2L13.1 20.6L7.8 26.5Z', fill: _tipLight),
+      PaperShape.d('M10.2 17.2L17.6 12.2L19.7 16.2L13.1 20.6Z', fill: _tipDark),
+      PaperShape.d('M17.6 12.2L26.1 9.1L27.1 13.4L19.7 16.2Z', fill: _tipLight),
+      PaperShape.d('M26.1 9.1L35 8L35 12.5L27.1 13.4Z', fill: _tipDark),
+      PaperShape.d('M35 8L43.9 9.1L42.9 13.4L35 12.5Z', fill: _tipLight),
+      PaperShape.d('M43.9 9.1L52.4 12.2L50.3 16.2L42.9 13.4Z', fill: _tipDark),
+      PaperShape.d(
+        'M52.4 12.2L59.8 17.2L56.9 20.6L50.3 16.2Z',
+        fill: _tipLight,
+      ),
+      PaperShape.d('M59.8 17.2L65.9 23.9L62.2 26.5L56.9 20.6Z', fill: _tipDark),
+      PaperShape.d(
+        'M65.9 23.9L70.2 31.8L66.1 33.5L62.2 26.5Z',
+        fill: _tipLight,
+      ),
+      PaperShape.circle(35, 46, 2.6, fill: const Color(0xFFF29BB0)),
+      paperFlower(
+        27,
+        23.5,
+        rotate: 10,
+        cy: 4.1,
+        rx: 2.5,
+        ry: 3.1,
+        heart: 1.4,
+        petal: const Color(0xFFFBDCE5),
+        shadow: PaperShadow.none,
+      ),
+      paperFlower(
+        45,
+        26,
+        rotate: 30,
+        cy: 2.9,
+        rx: 1.8,
+        ry: 2.2,
+        heart: 1.0,
+        petal: const Color(0xFFFBDCE5),
+        shadow: PaperShadow.none,
+      ),
+    ], shadow: _petite),
+  ];
+
+  @override
+  Widget build(BuildContext context) => PaperArt(
+    viewBox: const Rect.fromLTWH(-4, 4, 78, 52),
+    nodes: _nodes,
+    width: width,
+    height: height,
+  );
+}
+
+/// Pétales et petites fleurs autour du bandeau « Correct ! ». Pleine
+/// largeur d'écran (390 × 92 sur la maquette).
+class PetalShower extends StatelessWidget {
+  const PetalShower({super.key, required this.width});
+
+  final double width;
+
+  static const _rose = Color(0xFFF8B4C6);
+  static const _pale = Color(0xFFFBD0DB);
+  static const _deep = Color(0xFFF29BB2);
+
+  static PaperGroup _petal(
+    double x,
+    double y,
+    double rotate,
+    double scale,
+    Color fill,
+  ) => PaperGroup(
+    [
+      PaperShape.d(
+        'M-6 0C-4-4 2-5 6-1.500L4.500 0 6 1.500C2 5-4 4-6 0Z',
+        fill: fill,
+      ),
+    ],
+    dx: x,
+    dy: y,
+    rotate: rotate,
+    scaleX: scale,
+    shadow: _petite,
+  );
+
+  static final _nodes = <PaperNode>[
+    _petal(62, 334, 20, 0.9, _rose),
+    _petal(112, 337, -30, 1, _pale),
+    _petal(150, 328, 15, 0.8, _deep),
+    _petal(186, 350, 40, 1.1, _rose),
+    _petal(206, 373, -20, 0.9, _pale),
+    _petal(236, 341, -50, 1, _deep),
+    _petal(251, 366, 25, 1.1, _rose),
+    _petal(180, 378, 10, 0.7, _pale),
+    _petal(300, 331, -15, 0.9, _deep),
+    _petal(335, 336, 35, 0.7, _rose),
+    _petal(12, 362, 70, 0.9, _pale),
+    _petal(379, 362, -60, 1, _deep),
+    _petal(376, 394, 20, 0.8, _rose),
+    _petal(15, 398, -20, 0.7, _pale),
+    paperFlower(
+      23,
+      335,
+      rotate: 10,
+      cy: 7.0,
+      rx: 4.3,
+      ry: 5.4,
+      heart: 2.6,
+      dot: 1.2,
+    ),
+    paperFlower(
+      41,
+      328,
+      rotate: 30,
+      cy: 4.6,
+      rx: 2.9,
+      ry: 3.6,
+      heart: 1.8,
+      dot: 0.8,
+      petal: _pale,
+    ),
+    paperFlower(
+      367,
+      333,
+      rotate: 20,
+      cy: 6.4,
+      rx: 4.0,
+      ry: 5.0,
+      heart: 2.4,
+      dot: 1.1,
+    ),
+    paperFlower(
+      222,
+      357,
+      cy: 4.1,
+      rx: 2.5,
+      ry: 3.1,
+      heart: 1.5,
+      dot: 0.7,
+      petal: _pale,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) => PaperArt(
+    viewBox: const Rect.fromLTWH(0, 316, 390, 92),
+    nodes: _nodes,
+    width: width,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Paysages (pleine largeur, en bas des écrans)
+// ---------------------------------------------------------------------------
+
+/// Pagode à quatre toits, couleurs au choix (pâle ou vive).
+PaperGroup _pagoda({
+  required double dx,
+  required double dy,
+  required double scale,
+  required Color spire,
+  required Color body,
+  required Color window,
+  required Color roof,
+  required Color base,
+}) => PaperGroup(
+  [
+    PaperShape.d(
+      'M-1.500-190h3v42h-3zM-7-180H7v3H-7zM-7-172H7v3H-7zM-7-164H7v3H-7z',
+      fill: spire,
+    ),
+    PaperShape.rect(-24, -140, 48, 26, fill: body),
+    PaperShape.d(
+      'M-13.200000000000001 -131h10.8v12h-10.8zM2.4000000000000004 -131h10.8v12h-10.8z',
+      fill: window,
+    ),
+    PaperShape.d(
+      'M-38 -149Q-22 -144 -18 -150H18Q22 -144 38 -149Q30 -135 24 -135H-24Q-30 -135 -38 -149Z',
+      fill: roof,
+    ),
+    PaperShape.rect(-28, -106, 56, 26, fill: body),
+    PaperShape.d(
+      'M-15.400000000000002 -97h12.6v12h-12.6zM2.8000000000000003 -97h12.6v12h-12.6z',
+      fill: window,
+    ),
+    PaperShape.d(
+      'M-42 -115Q-26 -110 -22 -116H22Q26 -110 42 -115Q34 -101 28 -101H-28Q-34 -101 -42 -115Z',
+      fill: roof,
+    ),
+    PaperShape.rect(-32, -72, 64, 26, fill: body),
+    PaperShape.d(
+      'M-17.6 -63h14.4v12h-14.4zM3.2 -63h14.4v12h-14.4z',
+      fill: window,
+    ),
+    PaperShape.d(
+      'M-46 -81Q-30 -76 -26 -82H26Q30 -76 46 -81Q38 -67 32 -67H-32Q-38 -67 -46 -81Z',
+      fill: roof,
+    ),
+    PaperShape.rect(-36, -38, 72, 26, fill: body),
+    PaperShape.d(
+      'M-19.8 -29h16.2v12h-16.2zM3.6 -29h16.2v12h-16.2z',
+      fill: window,
+    ),
+    PaperShape.d(
+      'M-50 -47Q-34 -42 -30 -48H30Q34 -42 50 -47Q42 -33 36 -33H-36Q-42 -33 -50 -47Z',
+      fill: roof,
+    ),
+    PaperShape.rect(-46, -12, 92, 12, fill: base),
+  ],
+  dx: dx,
+  dy: dy,
+  scaleX: scale,
+);
+
+/// Paysage de l'Accueil : Fuji, nuages, lac, colline à pagode et chemin.
+/// Pleine largeur (390 × 354 sur la maquette). Sert aussi à l'écran de
+/// chargement.
+class HomeLandscape extends StatelessWidget {
+  const HomeLandscape({super.key});
+
+  static const viewBox = Rect.fromLTWH(0, 436, 390, 354);
+
+  static final _nodes = <PaperNode>[
+    PaperShape.d(
+      'M-10 566C40 552 90 556 140 566V600H-10ZM250 560C300 528 350 530 400 548V600H250Z',
+      fill: const Color(0xFFBDD6F0),
+      shadow: _grande,
+    ),
+    PaperShape.d(
+      'M10 584C78 545 116 490 144 448Q155 441 166 446Q177 441 188 448C214 490 252 545 316 584Z',
+      fill: const Color(0xFF8FB2E3),
+      shadow: _grande,
+    ),
+    PaperShape.d(
+      'M104 501C118 484 132 466 144 448Q155 441 166 446Q177 441 188 448C197 462 206 475 216 488'
+      'Q200 502 191 494C182 480 172 478 164 490Q152 516 145 500C136 484 126 490 118 497Z',
+      fill: Colors.white,
+      shadow: _petite,
+    ),
+    paperCloud(34, 572, 0.65, fill: Colors.white),
+    paperCloud(86, 576, 0.79, fill: Colors.white),
+    paperCloud(191, 574, 0.98, fill: Colors.white),
+    PaperShape.rect(0, 581, 390, 200, fill: const Color(0xFFD6EBDD)),
+    PaperShape.d(
+      'M-6 582H255C300 582 300 600 280 620C250 660 200 684 120 684C70 684 30 680 -6 671Z',
+      fill: const Color(0xFFB9D7F3),
+      stroke: Colors.white,
+      strokeWidth: 2.5,
+      shadow: _grande,
+    ),
+    PaperShape.d(
+      'M20 590H250C214 616 196 640 180 679Q168 660 156 672Q136 684 122 682C96 650 62 612 20 590Z',
+      fill: const Color(0xFFA3C5EC),
+    ),
+    for (final d in const [
+      'M39 612h39',
+      'M171 604h32',
+      'M93 640h47',
+      'M47 663h27',
+      'M140 671h24',
+    ])
+      PaperShape.d(
+        d,
+        stroke: Colors.white,
+        strokeWidth: 1.8,
+        roundCap: true,
+        opacity: .85,
+      ),
+    PaperShape.d(
+      'M150 722C200 640 250 592 310 592C350 590 380 594 400 600V790H150Z',
+      fill: const Color(0xFFBADFCA),
+      shadow: _grande,
+    ),
+    PaperShape.d(
+      'M-10 716C70 700 150 706 215 738V790H-10Z',
+      fill: const Color(0xFFA9D7BD),
+      shadow: _grande,
+    ),
+    PaperShape.d(
+      'M312 594H341C346 640 292 690 288 790H172C230 720 322 680 312 594Z',
+      fill: const Color(0xFFF5E7CC),
+      stroke: const Color(0xFFE8D0A2),
+      strokeWidth: 1.5,
+      shadow: _grande,
+    ),
+    PaperShape.ellipse(325, 620, 6, 2.7, fill: const Color(0xFFE5CFA6)),
+    PaperShape.ellipse(308, 655, 9, 4.0, fill: const Color(0xFFE5CFA6)),
+    PaperShape.ellipse(269, 702, 12, 5.4, fill: const Color(0xFFE5CFA6)),
+    PaperShape.ellipse(234, 749, 15, 6.8, fill: const Color(0xFFE5CFA6)),
+    PaperGroup([
+      _pagoda(
+        dx: 328,
+        dy: 594,
+        scale: 0.6,
+        spire: _ink,
+        body: _vermilion,
+        window: const Color(0xFFFBDDB0),
+        roof: _ink,
+        base: const Color(0xFF8E93A0),
+      ),
+    ], shadow: _grande),
+    paperGrass(28, 737),
+    paperGrass(118, 713),
+    paperGrass(188, 752),
+    paperGrass(242, 643),
+    paperGrass(371, 643),
+    paperGrass(359, 756),
+    paperPetal(195, 550, -25),
+    paperPetal(70, 628, 20),
+    paperPetal(156, 659, -15),
+    paperPetal(242, 679, -35),
+    paperPetal(117, 737, 40),
+  ];
+
+  @override
+  Widget build(BuildContext context) =>
+      PaperArtFullWidth(viewBox: viewBox, nodes: _nodes);
+}
+
+/// Petit jardin des Paramètres : collines, prairie, étang, cerisier en fleurs,
+/// lanterne en pierre, rochers et fleurs. Pleine largeur (390 × 200).
+class GardenScene extends StatelessWidget {
+  const GardenScene({super.key});
+
+  static PaperGroup _whiteFlower(double x, double y) => paperFlower(
+    x,
+    y,
+    cy: 3.5,
+    rx: 2.2,
+    ry: 2.7,
+    heart: 1.3,
+    dot: 0.6,
+    petal: Colors.white,
+  );
+
+  static PaperGroup _tinyFlower(double x, double y) =>
+      paperFlower(x, y, cy: 2.9, rx: 1.8, ry: 2.2, heart: 1.1, dot: 0.5);
+
+  static final _nodes = <PaperNode>[
+    PaperShape.d(
+      'M-10 676C50 640 130 650 200 680H-10Z',
+      fill: const Color(0xFFC3DAF1),
+      shadow: _grande,
+    ),
+    PaperShape.d(
+      'M150 677C220 630 330 630 400 652V690H150Z',
+      fill: const Color(0xFFB7D1EE),
+      shadow: _grande,
+    ),
+    PaperShape.d(
+      'M-10 680C100 674 280 680 400 674V790H-10Z',
+      fill: const Color(0xFFD0E8D8),
+      shadow: _grande,
+    ),
+    PaperShape.ellipse(
+      195,
+      735,
+      90,
+      25,
+      fill: const Color(0xFFF1F7F0),
+      shadow: _grande,
+    ),
+    PaperShape.ellipse(195, 735, 85, 21, fill: const Color(0xFFBBDAF5)),
+    PaperShape.d(
+      'M163 727h24M202 739h32M234 729h16',
+      stroke: Colors.white,
+      strokeWidth: 1.5,
+      roundCap: true,
+    ),
+    PaperShape.ellipse(140, 739, 9, 3, fill: const Color(0xFF8CC7A2)),
+    PaperShape.ellipse(242, 745, 9, 3, fill: const Color(0xFF8CC7A2)),
+    paperFlower(142, 737, cy: 3.5, rx: 2.2, ry: 2.7, heart: 1.3, dot: 0.6),
+    PaperShape.ellipse(51, 757, 31, 4.5, fill: const Color(0xFFA5D3B7)),
+    PaperGroup([
+      PaperShape.d(
+        'M41 754C40 720 42 690 50 660L59 664C52 692 48 722 51 754Z',
+        fill: _bark,
+      ),
+      PaperShape.d(
+        'M45 706L25 683M50 692L86 668',
+        stroke: _bark,
+        strokeWidth: 4.5,
+      ),
+    ], shadow: _grande),
+    PaperShape.circle(
+      63,
+      632,
+      33,
+      fill: const Color(0xFFF9CBD6),
+      shadow: _grande,
+    ),
+    PaperShape.circle(
+      31,
+      648,
+      27,
+      fill: const Color(0xFFF6B3C5),
+      shadow: _grande,
+    ),
+    PaperShape.circle(
+      101,
+      646,
+      27,
+      fill: const Color(0xFFF6B3C5),
+      shadow: _grande,
+    ),
+    PaperShape.circle(
+      78,
+      616,
+      23,
+      fill: const Color(0xFFFBD9E1),
+      shadow: _grande,
+    ),
+    PaperShape.circle(
+      16,
+      665,
+      19,
+      fill: const Color(0xFFF9CBD6),
+      shadow: _grande,
+    ),
+    PaperShape.circle(
+      117,
+      661,
+      17,
+      fill: const Color(0xFFF9CBD6),
+      shadow: _grande,
+    ),
+    _whiteFlower(70, 612),
+    _whiteFlower(47, 628),
+    _whiteFlower(86, 641),
+    _whiteFlower(27, 653),
+    PaperGroup([
+      PaperShape.d('M300 707h24l8 32h-40z', fill: const Color(0xFF8596B8)),
+      PaperShape.rect(293, 678, 38, 27, fill: const Color(0xFF9FB1CF)),
+      PaperShape.rect(299, 684, 26, 17, fill: const Color(0xFFF5A04C)),
+      PaperShape.circle(312, 692.5, 6, fill: const Color(0xFFFFD97A)),
+      PaperShape.d(
+        'M312 684v17M299 692.500h26',
+        stroke: const Color(0xFF7C8CAD),
+        strokeWidth: 1.3,
+      ),
+      PaperShape.rect(288, 704, 48, 6, rx: 3, fill: const Color(0xFFA9BAD6)),
+      PaperShape.d(
+        'M266 675Q296 670 303 659H321Q328 670 358 675L355 680H269Z',
+        fill: const Color(0xFFA9BAD6),
+      ),
+      PaperShape.d(
+        'M305 657h14v-3h-3q2-3-4-7q-6 4-4 7h-3z',
+        fill: const Color(0xFF8596B8),
+      ),
+    ], shadow: _grande),
+    PaperShape.ellipse(
+      294,
+      737,
+      13,
+      7,
+      fill: const Color(0xFFA3B1CC),
+      shadow: _petite,
+    ),
+    PaperShape.ellipse(
+      332,
+      737,
+      13,
+      7,
+      fill: const Color(0xFFA3B1CC),
+      shadow: _petite,
+    ),
+    PaperShape.ellipse(
+      281,
+      741,
+      8,
+      5,
+      fill: const Color(0xFFB4C0D8),
+      shadow: _petite,
+    ),
+    PaperShape.ellipse(
+      344,
+      741,
+      8,
+      5,
+      fill: const Color(0xFFB4C0D8),
+      shadow: _petite,
+    ),
+    PaperShape.ellipse(
+      312,
+      739,
+      16,
+      7,
+      fill: const Color(0xFFB4C0D8),
+      shadow: _petite,
+    ),
+    PaperShape.ellipse(
+      300,
+      753,
+      10,
+      4,
+      fill: const Color(0xFFC9D3E4),
+      shadow: _petite,
+    ),
+    PaperShape.ellipse(
+      275,
+      760,
+      10,
+      4,
+      fill: const Color(0xFFC9D3E4),
+      shadow: _petite,
+    ),
+    PaperShape.ellipse(
+      242,
+      770,
+      13,
+      5,
+      fill: const Color(0xFFC9D3E4),
+      shadow: _petite,
+    ),
+    PaperShape.d(
+      'M264 746q0-10 8-14M344 730q-1-6-5-11M347 730q0-8 4-12M350 732q3-6 10-5',
+      stroke: const Color(0xFF8CC7A2),
+      strokeWidth: 2.5,
+      roundCap: true,
+    ),
+    paperFlower(273, 730, cy: 4.1, rx: 2.5, ry: 3.1, heart: 1.5, dot: 0.7),
+    _tinyFlower(266, 734),
+    _tinyFlower(284, 733),
+    paperGrass(15, 767),
+    paperGrass(117, 767),
+    paperGrass(359, 767),
+    paperPetal(132, 632, 35),
+    paperPetal(179, 648, 10),
+    paperPetal(156, 673, -25),
+    paperPetal(117, 697, 60),
+    paperPetal(86, 718, -40),
+  ];
+
+  @override
+  Widget build(BuildContext context) => PaperArtFullWidth(
+    viewBox: const Rect.fromLTWH(0, 590, 390, 200),
+    nodes: _nodes,
+  );
+}
+
+/// Paysage pâle du quiz Phrases : Fuji, nuages, collines et torii
+/// (390 × 234).
+class PhrasesLandscape extends StatelessWidget {
+  const PhrasesLandscape({super.key});
+
+  static final _nodes = <PaperNode>[
+    PaperShape.d(
+      'M60 720C115 690 145 618 170 580Q181 573 192 579Q203 573 214 580C240 620 274 690 330 720Z',
+      fill: const Color(0xFFD8E7F6),
+      shadow: _grande,
+    ),
+    PaperShape.d(
+      'M148 616C157 601 164 589 170 580Q181 573 192 579Q203 573 214 580C221 590 228 602 236 615'
+      'Q224 624 214 612Q203 628 192 614Q180 630 170 614Q160 624 148 616Z',
+      fill: const Color(0xFFF6FAFE),
+    ),
+    paperCloud(26, 642, 0.81),
+    paperCloud(266, 618, 0.88),
+    PaperShape.d(
+      'M-10 690C60 650 140 672 210 690C280 706 340 672 400 660V800H-10Z',
+      fill: const Color(0xFFCDE0F3),
+      shadow: _grande,
+    ),
+    PaperGroup(
+      [
+        PaperShape.d(
+          'M-19-34h6v34h-6zM13-34h6v34h-6zM-27-42h54v6h-54zM-25-28h50v5h-50zM-31-50Q0-42 31-50L28-43H-28z',
+          fill: const Color(0xFFC2D9F0),
+        ),
+      ],
+      dx: 330,
+      dy: 683,
+      scaleX: 0.8,
+      shadow: _petite,
+    ),
+    PaperShape.d(
+      'M-10 728C90 700 220 742 400 706V800H-10Z',
+      fill: const Color(0xFFC2D9F0),
+      shadow: _grande,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) => PaperArtFullWidth(
+    viewBox: const Rect.fromLTWH(0, 566, 390, 234),
+    nodes: _nodes,
+  );
+}
+
+/// Paysage pâle des quiz Lecture : collines, nuages et pagode (390 × 260).
+class ReadingLandscape extends StatelessWidget {
+  const ReadingLandscape({super.key});
+
+  static final _nodes = <PaperNode>[
+    PaperShape.d(
+      'M-10 660C50 600 100 610 160 650C220 596 300 590 400 640V800H-10Z',
+      fill: const Color(0xFFE2EDF9),
+      shadow: _grande,
+    ),
+    paperCloud(38, 606, 0.71),
+    paperCloud(196, 588, 0.85),
+    PaperGroup([
+      _pagoda(
+        dx: 76,
+        dy: 694,
+        scale: 0.72,
+        spire: const Color(0xFFC2D9F0),
+        body: const Color(0xFFCDE0F3),
+        window: const Color(0xFFF6FAFE),
+        roof: const Color(0xFFC2D9F0),
+        base: const Color(0xFFC2D9F0),
+      ),
+    ], shadow: _grande),
+    PaperShape.d(
+      'M-10 690C80 664 190 700 260 684C320 670 360 676 400 668V800H-10Z',
+      fill: const Color(0xFFCDE0F3),
+      shadow: _grande,
+    ),
+    PaperShape.d(
+      'M-10 728C120 744 250 700 400 724V800H-10Z',
+      fill: const Color(0xFFC2D9F0),
+      shadow: _grande,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) => PaperArtFullWidth(
+    viewBox: const Rect.fromLTWH(0, 540, 390, 260),
+    nodes: _nodes,
+  );
+}
+
+/// Paysage pâle des quiz Verbes : collines, nuages, eau et petit pont
+/// japonais (390 × 190).
+class VerbsLandscape extends StatelessWidget {
+  const VerbsLandscape({super.key});
+
+  static const _bridge = Color(0xFFB3CEEC);
+
+  static final _nodes = <PaperNode>[
+    PaperShape.d(
+      'M-10 676C60 636 130 644 200 672C270 640 340 634 400 656V800H-10Z',
+      fill: const Color(0xFFE2EDF9),
+      shadow: _grande,
+    ),
+    paperCloud(34, 672, 0.67),
+    paperCloud(268, 664, 0.77),
+    PaperShape.d('M-10 708H400V800H-10Z', fill: const Color(0xFFE9F2FC)),
+    PaperShape.d(
+      'M128 726h34M206 734h40M168 743h24',
+      stroke: const Color(0xFFF6FAFE),
+      strokeWidth: 2.4,
+      roundCap: true,
+    ),
+    PaperShape.d(
+      'M-10 694C40 684 88 700 120 724C130 736 126 760 110 800H-10Z',
+      fill: const Color(0xFFCDE0F3),
+      shadow: _grande,
+    ),
+    PaperShape.d(
+      'M400 690C352 684 306 700 274 724C264 736 268 760 284 800H400Z',
+      fill: const Color(0xFFCDE0F3),
+      shadow: _grande,
+    ),
+    PaperGroup([
+      PaperShape.d('M146 700h5v44h-5zM239 700h5v44h-5z', fill: _bridge),
+      PaperShape.d(
+        'M88 720Q195 640 302 720L302 731Q195 657 88 731Z',
+        fill: _bridge,
+      ),
+      PaperShape.d(
+        'M96.2 691.6h4V716.6h-4zM95.2 689.1h6v3h-6zM128.5 672.9h4V697.9h-4z'
+        'M127.5 670.4h6v3h-6zM160.7 661.7h4V686.7h-4zM159.7 659.2h6v3h-6z'
+        'M193.0 658.0h4V683.0h-4zM192.0 655.5h6v3h-6zM225.3 661.7h4V686.7h-4z'
+        'M224.3 659.2h6v3h-6zM257.5 672.9h4V697.9h-4zM256.5 670.4h6v3h-6z'
+        'M289.8 691.6h4V716.6h-4zM288.8 689.1h6v3h-6z',
+        fill: _bridge,
+      ),
+      PaperShape.d(
+        'M92 706.5Q195 630.5 298 706.5',
+        stroke: _bridge,
+        strokeWidth: 3,
+      ),
+    ], shadow: _grande),
+    PaperShape.d(
+      'M-10 742C100 722 230 762 400 736V800H-10Z',
+      fill: const Color(0xFFC2D9F0),
+      shadow: _grande,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) => PaperArtFullWidth(
+    viewBox: const Rect.fromLTWH(0, 610, 390, 190),
+    nodes: _nodes,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Vagues seigaiha et compositions
+// ---------------------------------------------------------------------------
 
 /// Motif de vagues japonaises (seigaiha), à poser en fond de carte.
 class SeigaihaPattern extends StatelessWidget {
@@ -200,1072 +1220,10 @@ class _SeigaihaPainter extends CustomPainter {
       old.color != color || old.fill != fill || old.radius != radius;
 }
 
-/// Paysage de l'Accueil : mont Fuji enneigé, collines et nuages.
-class FujiLandscape extends StatelessWidget {
-  const FujiLandscape({super.key, this.width = 200, this.height = 100});
-
-  final double width;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: CustomPaint(size: Size(width, height), painter: _FujiPainter()),
-    );
-  }
-}
-
-class _FujiPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    Offset p(double u, double v) => Offset(w * u, h * v);
-
-    // Montagne : pentes concaves, sommet aplati avec un léger cratère.
-    final mountain = Path()
-      ..moveTo(w * 0.04, h * 0.92)
-      ..quadraticBezierTo(w * 0.30, h * 0.55, w * 0.45, h * 0.07)
-      ..quadraticBezierTo(w * 0.485, h * 0.02, w * 0.52, h * 0.06)
-      ..quadraticBezierTo(w * 0.555, h * 0.02, w * 0.59, h * 0.07)
-      ..quadraticBezierTo(w * 0.74, h * 0.55, w * 1.0, h * 0.92)
-      ..close();
-    canvas.drawPath(
-      mountain,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF7FA6DE), Color(0xFFB8D1F1)],
-        ).createShader(Offset.zero & size),
-    );
-
-    canvas.save();
-    canvas.clipPath(mountain);
-
-    // Collines plus sombres au pied de la montagne.
-    final ridges = Paint()
-      ..color = const Color(0xFF6A92D0).withValues(alpha: 0.3);
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.08, h * 0.95)
-        ..cubicTo(w * 0.24, h * 0.70, w * 0.34, h * 0.57, w * 0.42, h * 0.57)
-        ..cubicTo(w * 0.52, h * 0.57, w * 0.64, h * 0.72, w * 0.84, h * 0.95)
-        ..close(),
-      ridges,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.46, h * 0.95)
-        ..cubicTo(w * 0.56, h * 0.74, w * 0.65, h * 0.61, w * 0.73, h * 0.61)
-        ..cubicTo(w * 0.81, h * 0.61, w * 0.90, h * 0.72, w * 1.0, h * 0.85)
-        ..lineTo(w, h * 0.95)
-        ..close(),
-      ridges,
-    );
-
-    // Neige : bord inférieur arrondi avec des coulées vers le bas.
-    const edge = [
-      (1.0, 0.44),
-      (0.80, 0.44),
-      (0.72, 0.30),
-      (0.66, 0.36),
-      (0.61, 0.44),
-      (0.57, 0.31),
-      (0.53, 0.29),
-      (0.50, 0.40),
-      (0.47, 0.50),
-      (0.44, 0.38),
-      (0.40, 0.33),
-      (0.34, 0.45),
-      (0.0, 0.47),
-    ];
-    final snow = Path()
-      ..moveTo(0, 0)
-      ..lineTo(w, 0)
-      ..lineTo(w * edge.first.$1, h * edge.first.$2);
-    for (var i = 1; i < edge.length - 1; i++) {
-      final (u, v) = edge[i];
-      final (nu, nv) = edge[i + 1];
-      snow.quadraticBezierTo(w * u, h * v, w * (u + nu) / 2, h * (v + nv) / 2);
-    }
-    snow
-      ..lineTo(w * edge.last.$1, h * edge.last.$2)
-      ..close();
-    canvas.drawPath(
-      snow,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: const [Colors.white, Color(0xFFE2EBF8)],
-        ).createShader(Rect.fromPoints(p(0.4, 0), p(0.7, 0.5))),
-    );
-    canvas.drawPath(
-      snow,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = max(0.8, w * 0.004)
-        ..color = const Color(0xFF9DB9E6),
-    );
-    canvas.restore();
-
-    // Fin liseré bleu autour de la montagne.
-    canvas.drawPath(
-      mountain,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = max(0.8, w * 0.005)
-        ..color = const Color(0xFF8FB0E2),
-    );
-
-    // Nuages : gauche, droite, puis celui du premier plan.
-    _cloud(canvas, size, p(0.21, 0.96), w * 0.25);
-    _cloud(canvas, size, p(0.77, 0.99), w * 0.34);
-    _cloud(canvas, size, p(0.39, 1.0), w * 0.27);
-  }
-
-  /// Nuage à bosses, base plate en [base] (centre bas), largeur [cw].
-  void _cloud(Canvas canvas, Size size, Offset base, double cw) {
-    final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTRB(
-            base.dx - cw * 0.48,
-            base.dy - cw * 0.16,
-            base.dx + cw * 0.48,
-            base.dy,
-          ),
-          Radius.circular(cw * 0.08),
-        ),
-      );
-    for (final (dx, dy, r) in const [
-      (-0.32, -0.13, 0.17),
-      (-0.10, -0.25, 0.24),
-      (0.17, -0.20, 0.21),
-      (0.36, -0.10, 0.13),
-    ]) {
-      path.addOval(
-        Rect.fromCircle(
-          center: Offset(base.dx + cw * dx, base.dy + cw * dy),
-          radius: cw * r,
-        ),
-      );
-    }
-    final top = base.dy - cw * 0.5;
-    canvas.drawPath(
-      path,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Colors.white, Colors.white, Color(0xFFD5E3F6)],
-          stops: [0, 0.45, 1],
-        ).createShader(Rect.fromLTRB(0, top, size.width, base.dy)),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_FujiPainter old) => false;
-}
-
-/// Ardoise des toits (pagode, kasagi du torii) et rouge vermillon.
-const _roofTop = Color(0xFF4B5163);
-const _roofBottom = Color(0xFF32363F);
-const _vermilion = Color(0xFFDD5148);
-const _vermilionShade = Color(0xFFC4433B);
-
-/// Pagode à quatre étages : toits ardoise relevés, murs rouges, fenêtres crème.
-class Pagoda extends StatelessWidget {
-  const Pagoda({super.key, this.width = 70, this.height = 100});
-
-  final double width;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: CustomPaint(size: Size(width, height), painter: _PagodaPainter()),
-    );
-  }
-}
-
-class _PagodaPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final cx = w / 2;
-    final dark = Paint()..color = _roofBottom;
-
-    // Flèche (sōrin) et ses anneaux.
-    canvas.drawRect(
-      Rect.fromLTRB(cx - w * 0.018, 0, cx + w * 0.018, h * 0.2),
-      dark,
-    );
-    for (var i = 0; i < 4; i++) {
-      final y = h * (0.05 + i * 0.035);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: Offset(cx, y),
-            width: w * (0.10 + i * 0.015),
-            height: h * 0.012,
-          ),
-          const Radius.circular(1),
-        ),
-        dark,
-      );
-    }
-
-    const roofTops = [0.19, 0.385, 0.575, 0.765];
-    final t = h * 0.085;
-
-    // Murs puis fenêtres (sous les toits).
-    for (var i = 0; i < roofTops.length; i++) {
-      final top = h * roofTops[i] + t * 0.8;
-      final bottom = i + 1 < roofTops.length
-          ? h * roofTops[i + 1] + t * 0.3
-          : h * 0.92;
-      final half = w * (0.23 + i * 0.02);
-      canvas.drawRect(
-        Rect.fromLTRB(cx - half, top, cx + half, bottom),
-        Paint()..color = _vermilion,
-      );
-      canvas.drawRect(
-        Rect.fromLTRB(cx + half * 0.62, top, cx + half, bottom),
-        Paint()..color = _vermilionShade,
-      );
-      // Deux carreaux crème côte à côte.
-      final winH = h * 0.065;
-      final winY = (top + bottom) / 2 + t * 0.15 - winH / 2;
-      for (final side in [-1, 1]) {
-        canvas.drawRect(
-          Rect.fromLTWH(
-            side < 0 ? cx - w * 0.135 : cx + w * 0.01,
-            winY,
-            w * 0.125,
-            winH,
-          ),
-          Paint()..color = const Color(0xFFF7DDB6),
-        );
-      }
-    }
-
-    // Toits aux pointes relevées, de plus en plus larges vers le bas.
-    for (var i = 0; i < roofTops.length; i++) {
-      _drawRoof(canvas, cx, h * roofTops[i], w * (0.34 + i * 0.055), t);
-    }
-
-    // Socle en pierre.
-    canvas.drawRect(
-      Rect.fromLTRB(w * 0.1, h * 0.92, w * 0.9, h),
-      Paint()..color = const Color(0xFF9A9FA9),
-    );
-    canvas.drawRect(
-      Rect.fromLTRB(w * 0.1, h * 0.975, w * 0.9, h),
-      Paint()..color = const Color(0xFF80858F),
-    );
-  }
-
-  void _drawRoof(Canvas canvas, double cx, double y0, double hw, double t) {
-    final roof = Path()
-      ..moveTo(cx - hw, y0)
-      // Dessus : pointes relevées, faîte plat au centre.
-      ..quadraticBezierTo(
-        cx - hw * 0.7,
-        y0 + t * 0.45,
-        cx - hw * 0.4,
-        y0 + t * 0.3,
-      )
-      ..lineTo(cx + hw * 0.4, y0 + t * 0.3)
-      ..quadraticBezierTo(cx + hw * 0.7, y0 + t * 0.45, cx + hw, y0)
-      // Dessous : avant-toit épais qui remonte vers les pointes.
-      ..lineTo(cx + hw * 0.95, y0 + t * 0.5)
-      ..quadraticBezierTo(cx + hw * 0.65, y0 + t * 1.2, cx, y0 + t * 1.2)
-      ..quadraticBezierTo(
-        cx - hw * 0.65,
-        y0 + t * 1.2,
-        cx - hw * 0.95,
-        y0 + t * 0.5,
-      )
-      ..close();
-    canvas.drawPath(
-      roof,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [_roofTop, _roofBottom],
-        ).createShader(Rect.fromLTRB(cx - hw, y0, cx + hw, y0 + t * 1.15)),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_PagodaPainter old) => false;
-}
-
-/// Portail torii : kasagi ardoise aux pointes relevées, structure vermillon.
-class Torii extends StatelessWidget {
-  const Torii({super.key, this.width = 60, this.height = 50});
-
-  final double width;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: CustomPaint(size: Size(width, height), painter: _ToriiPainter()),
-    );
-  }
-}
-
-class _ToriiPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final red = Paint()..color = _vermilion;
-    final shade = Paint()..color = _vermilionShade;
-    final dark = Paint()..color = _roofBottom;
-
-    // Piliers légèrement évasés, ombrés à droite.
-    for (final (top, bottom) in const [
-      ((0.20, 0.29), (0.18, 0.29)),
-      ((0.71, 0.80), (0.71, 0.82)),
-    ]) {
-      final pillar = Path()
-        ..moveTo(w * top.$1, h * 0.2)
-        ..lineTo(w * top.$2, h * 0.2)
-        ..lineTo(w * bottom.$2, h * 0.9)
-        ..lineTo(w * bottom.$1, h * 0.9)
-        ..close();
-      canvas.drawPath(pillar, red);
-      final split = (top.$1 + top.$2) / 2 + (top.$2 - top.$1) * 0.2;
-      final splitBottom =
-          (bottom.$1 + bottom.$2) / 2 + (bottom.$2 - bottom.$1) * 0.2;
-      canvas.drawPath(
-        Path()
-          ..moveTo(w * split, h * 0.2)
-          ..lineTo(w * top.$2, h * 0.2)
-          ..lineTo(w * bottom.$2, h * 0.9)
-          ..lineTo(w * splitBottom, h * 0.9)
-          ..close(),
-        shade,
-      );
-      // Socle noir (kamaki).
-      final mid = (bottom.$1 + bottom.$2) / 2;
-      canvas.drawRect(
-        Rect.fromLTRB(w * (mid - 0.08), h * 0.87, w * (mid + 0.08), h),
-        dark,
-      );
-    }
-
-    // Traverse basse (nuki), qui dépasse des piliers.
-    canvas.drawRect(Rect.fromLTRB(w * 0.09, h * 0.37, w * 0.91, h * 0.46), red);
-    canvas.drawRect(
-      Rect.fromLTRB(w * 0.09, h * 0.43, w * 0.91, h * 0.46),
-      shade,
-    );
-    // Plaque centrale (gakuzuka).
-    canvas.drawRect(Rect.fromLTRB(w * 0.46, h * 0.22, w * 0.54, h * 0.38), red);
-    // Poutre rouge sous le kasagi (shimaki).
-    canvas.drawRect(Rect.fromLTRB(w * 0.07, h * 0.13, w * 0.93, h * 0.24), red);
-    canvas.drawRect(
-      Rect.fromLTRB(w * 0.07, h * 0.21, w * 0.93, h * 0.24),
-      shade,
-    );
-
-    // Kasagi : poutre ardoise courbe, pointes relevées.
-    final kasagi = Path()
-      ..moveTo(0, 0)
-      ..quadraticBezierTo(w * 0.5, h * 0.17, w, 0)
-      ..lineTo(w * 0.96, h * 0.09)
-      ..quadraticBezierTo(w * 0.5, h * 0.205, w * 0.04, h * 0.09)
-      ..close();
-    canvas.drawPath(
-      kasagi,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [_roofTop, _roofBottom],
-        ).createShader(Rect.fromLTRB(0, 0, w, h * 0.16)),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_ToriiPainter old) => false;
-}
-
-/// Verts tendres du paysage de l'Accueil.
-const _grassLight = Color(0xFFDDEFE3);
-const _grass = Color(0xFFC6E3D0);
-const _grassDeep = Color(0xFFADD5BC);
-
-/// Paysage de l'Accueil : Fuji au bord d'un lac (avec son reflet), colline
-/// avec pagode et chemin qui y monte. S'étire sur toute la largeur.
-class HomeLandscape extends StatelessWidget {
-  const HomeLandscape({super.key});
-
-  /// Ligne d'horizon (rive du fond du lac), en fraction de la hauteur.
-  static const _horizon = 0.5;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: AspectRatio(
-        aspectRatio: 1.0,
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final w = box.maxWidth;
-            final h = box.maxHeight;
-            final hz = h * _horizon;
-            final fujiW = w * 0.78;
-            final fujiH = fujiW * 0.48;
-            final fujiLeft = w * 0.02;
-            final pagodaW = w * 0.2;
-            final pagodaH = pagodaW * 1.45;
-            final fuji = FujiLandscape(width: fujiW, height: fujiH);
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned.fill(
-                  child: CustomPaint(painter: _LandscapeBackPainter(_horizon)),
-                ),
-                Positioned(left: fujiLeft, top: hz - fujiH * 0.98, child: fuji),
-                Positioned.fill(
-                  child: CustomPaint(painter: _LakePainter(_horizon)),
-                ),
-                // Reflet du Fuji, découpé à la forme du lac.
-                Positioned.fill(
-                  child: ClipPath(
-                    clipper: _LakeClipper(_horizon),
-                    child: Stack(
-                      children: [
-                        Positioned(
-                          left: fujiLeft,
-                          top: hz - fujiH * 0.02,
-                          child: Opacity(
-                            opacity: 0.28,
-                            child: Transform.flip(flipY: true, child: fuji),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Positioned.fill(
-                  child: CustomPaint(painter: _LandscapeFrontPainter(_horizon)),
-                ),
-                Positioned(
-                  left: w * 0.84 - pagodaW / 2,
-                  top: h * 0.535 - pagodaH,
-                  child: Pagoda(width: pagodaW, height: pagodaH),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-/// Contour du lac, partagé entre le dessin et le découpage du reflet.
-Path _lakePath(Size size, double horizon) {
-  final w = size.width;
-  final h = size.height;
-  final hz = h * horizon;
-  return Path()
-    ..moveTo(0, hz)
-    ..lineTo(w * 0.62, hz)
-    ..cubicTo(w * 0.80, hz, w * 0.83, hz + h * 0.10, w * 0.70, hz + h * 0.17)
-    ..cubicTo(w * 0.55, h * 0.77, w * 0.25, h * 0.79, 0, h * 0.73)
-    ..close();
-}
-
-class _LakeClipper extends CustomClipper<Path> {
-  const _LakeClipper(this.horizon);
-
-  final double horizon;
-
-  @override
-  Path getClip(Size size) => _lakePath(size, horizon);
-
-  @override
-  bool shouldReclip(_LakeClipper old) => old.horizon != horizon;
-}
-
-/// Prairie et collines lointaines (derrière le Fuji).
-class _LandscapeBackPainter extends CustomPainter {
-  const _LandscapeBackPainter(this.horizon);
-
-  final double horizon;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final hz = h * horizon;
-
-    // Collines bleutées au loin, de part et d'autre du Fuji.
-    canvas.drawPath(
-      Path()
-        ..moveTo(-w * 0.05, hz)
-        ..quadraticBezierTo(w * 0.12, hz - h * 0.10, w * 0.34, hz)
-        ..close(),
-      Paint()..color = const Color(0xFFC3DAEE),
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.52, hz)
-        ..cubicTo(
-          w * 0.66,
-          hz - h * 0.14,
-          w * 0.90,
-          hz - h * 0.16,
-          w * 1.05,
-          hz - h * 0.04,
-        )
-        ..lineTo(w * 1.05, hz)
-        ..close(),
-      Paint()..color = const Color(0xFFB9D3EC),
-    );
-
-    // Prairie sous l'horizon.
-    canvas.drawRect(
-      Rect.fromLTRB(0, hz - 1, w, h),
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [_grassLight, _grass],
-        ).createShader(Rect.fromLTRB(0, hz, w, h)),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_LandscapeBackPainter old) => old.horizon != horizon;
-}
-
-/// Eau du lac, rive claire et petites rides.
-class _LakePainter extends CustomPainter {
-  const _LakePainter(this.horizon);
-
-  final double horizon;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final hz = h * horizon;
-    final lake = _lakePath(size, horizon);
-    canvas.drawPath(
-      lake,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFD3E6F8), Color(0xFFA7C9EC)],
-        ).createShader(Rect.fromLTRB(0, hz, w, h * 0.78)),
-    );
-    canvas.drawPath(
-      lake,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = max(1.5, w * 0.006)
-        ..color = Colors.white.withValues(alpha: 0.8),
-    );
-
-    final ripple = Paint()
-      ..color = Colors.white.withValues(alpha: 0.75)
-      ..strokeWidth = max(1.2, w * 0.004)
-      ..strokeCap = StrokeCap.round;
-    for (final (x, y, len) in const [
-      (0.10, 0.58, 0.10),
-      (0.44, 0.56, 0.08),
-      (0.24, 0.65, 0.12),
-      (0.52, 0.68, 0.09),
-      (0.12, 0.71, 0.07),
-      (0.36, 0.73, 0.06),
-    ]) {
-      canvas.drawLine(
-        Offset(w * x, h * y),
-        Offset(w * (x + len), h * y),
-        ripple,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_LakePainter old) => old.horizon != horizon;
-}
-
-/// Colline de la pagode, chemin, herbe du premier plan et pétales.
-class _LandscapeFrontPainter extends CustomPainter {
-  const _LandscapeFrontPainter(this.horizon);
-
-  final double horizon;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final grassShader = const LinearGradient(
-      begin: Alignment.topCenter,
-      end: Alignment.bottomCenter,
-      colors: [_grass, _grassDeep],
-    ).createShader(Rect.fromLTRB(0, h * 0.5, w, h));
-
-    // Colline de la pagode : monte en pente douce depuis le bas à gauche.
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.28, h * 1.02)
-        ..cubicTo(w * 0.42, h * 0.80, w * 0.56, h * 0.58, w * 0.72, h * 0.535)
-        ..cubicTo(w * 0.80, h * 0.515, w * 0.90, h * 0.515, w * 1.05, h * 0.56)
-        ..lineTo(w * 1.05, h * 1.02)
-        ..close(),
-      Paint()..shader = grassShader,
-    );
-
-    // Herbe du premier plan, sur toute la largeur.
-    canvas.drawPath(
-      Path()
-        ..moveTo(-w * 0.05, h * 0.86)
-        ..quadraticBezierTo(w * 0.22, h * 0.78, w * 0.50, h * 0.88)
-        ..quadraticBezierTo(w * 0.78, h * 0.97, w * 1.05, h * 0.90)
-        ..lineTo(w * 1.05, h * 1.02)
-        ..lineTo(-w * 0.05, h * 1.02)
-        ..close(),
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [_grass, _grassDeep],
-        ).createShader(Rect.fromLTRB(0, h * 0.78, w, h)),
-    );
-
-    // Chemin sinueux : large au premier plan, il monte jusqu'à la pagode.
-    final path = Path()
-      ..moveTo(w * 0.44, h * 1.02)
-      ..cubicTo(w * 0.56, h * 0.84, w * 0.82, h * 0.74, w * 0.80, h * 0.535)
-      ..lineTo(w * 0.87, h * 0.535)
-      ..cubicTo(w * 0.90, h * 0.70, w * 0.72, h * 0.82, w * 0.74, h * 1.02)
-      ..close();
-    canvas.drawPath(
-      path,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFF2E3C6), Color(0xFFF8EEDB)],
-        ).createShader(Rect.fromLTRB(0, h * 0.54, w, h)),
-    );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = max(1.0, w * 0.004)
-        ..color = const Color(0xFFE2CA9F),
-    );
-
-    // Pas japonais (pierres plates) sur le chemin.
-    final stone = Paint()..color = const Color(0xFFE6D3AE);
-    for (final (x, y, sw) in const [
-      (0.60, 0.93, 0.075),
-      (0.69, 0.81, 0.06),
-      (0.79, 0.69, 0.045),
-      (0.835, 0.60, 0.032),
-    ]) {
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(w * x, h * y),
-          width: w * sw,
-          height: w * sw * 0.45,
-        ),
-        stone,
-      );
-    }
-
-    // Touffes d'herbe : brins courbes qui s'écartent du centre.
-    final blade = Paint()..color = const Color(0xFF94C7A7);
-    for (final (x, y, s) in const [
-      (0.07, 0.90, 1.0),
-      (0.30, 0.84, 0.8),
-      (0.48, 0.94, 1.1),
-      (0.62, 0.66, 0.7),
-      (0.95, 0.66, 0.8),
-      (0.92, 0.95, 1.0),
-    ]) {
-      final bx = w * x;
-      final by = h * y;
-      final unit = w * 0.03 * s;
-      for (final (lean, tall) in const [
-        (-1.0, 0.7),
-        (-0.45, 1.0),
-        (0.1, 1.2),
-        (0.6, 0.95),
-        (1.0, 0.65),
-      ]) {
-        final tip = Offset(bx + unit * lean, by - unit * tall * 1.3);
-        canvas.drawPath(
-          Path()
-            ..moveTo(bx - unit * 0.12, by)
-            ..quadraticBezierTo(bx, by - unit * tall * 0.6, tip.dx, tip.dy)
-            ..quadraticBezierTo(
-              bx + unit * 0.1,
-              by - unit * tall * 0.5,
-              bx + unit * 0.12,
-              by,
-            )
-            ..close(),
-          blade,
-        );
-      }
-    }
-
-    // Pétales de sakura portés par le vent et sur l'eau.
-    final petal = Paint()..color = AppColors.sakura;
-    for (final (x, y, angle) in const [
-      (0.18, 0.62, 0.4),
-      (0.40, 0.70, -0.3),
-      (0.30, 0.90, 0.8),
-      (0.62, 0.75, -0.6),
-      (0.90, 0.40, 0.2),
-      (0.50, 0.42, -0.5),
-    ]) {
-      canvas.save();
-      canvas.translate(w * x, h * y);
-      canvas.rotate(angle);
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset.zero,
-          width: w * 0.022,
-          height: w * 0.012,
-        ),
-        petal,
-      );
-      canvas.restore();
-    }
-  }
-
-  @override
-  bool shouldRepaint(_LandscapeFrontPainter old) => old.horizon != horizon;
-}
-
-/// Fleur de sakura à cinq pétales (motif des lanternes et de l'omamori).
-void _drawSakuraFlower(
-  Canvas canvas,
-  Offset center,
-  double r, {
-  Color petal = Colors.white,
-  Color heart = AppColors.sakuraDeep,
-}) {
-  final paint = Paint()..color = petal;
-  for (var i = 0; i < 5; i++) {
-    final a = -pi / 2 + i * 2 * pi / 5;
-    canvas.drawCircle(
-      center + Offset(cos(a), sin(a)) * r * 0.55,
-      r * 0.45,
-      paint,
-    );
-  }
-  canvas.drawCircle(center, r * 0.22, Paint()..color = heart);
-}
-
-/// Grue en origami rose : facettes en trois tons, cou à gauche, queue à droite.
-class OrigamiCrane extends StatelessWidget {
-  const OrigamiCrane({super.key, this.width = 60, this.height = 46});
-
-  final double width;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: CustomPaint(size: Size(width, height), painter: _CranePainter()),
-    );
-  }
-}
-
-class _CranePainter extends CustomPainter {
-  static const _light = Color(0xFFFAD3DE);
-  static const _mid = Color(0xFFF4AFC2);
-  static const _deep = Color(0xFFE8869F);
-  static const _shadow = Color(0xFFD96C8A);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    void facet(List<(double, double)> pts, Color color) {
-      final path = Path()..moveTo(w * pts.first.$1, h * pts.first.$2);
-      for (final p in pts.skip(1)) {
-        path.lineTo(w * p.$1, h * p.$2);
-      }
-      canvas.drawPath(path..close(), Paint()..color = color);
-    }
-
-    // Aile arrière (derrière le corps), plus sombre.
-    facet([(0.50, 0.56), (0.84, 0.04), (0.68, 0.58)], _deep);
-    // Queue, relevée vers la droite.
-    facet([(0.64, 0.62), (0.99, 0.24), (0.74, 0.66)], _mid);
-    facet([(0.70, 0.64), (0.99, 0.24), (0.74, 0.66)], _deep);
-    // Cou et tête repliée.
-    facet([(0.30, 0.66), (0.07, 0.20), (0.40, 0.60)], _mid);
-    facet([(0.34, 0.63), (0.07, 0.20), (0.40, 0.60)], _deep);
-    facet([(0.07, 0.20), (0.0, 0.34), (0.12, 0.26)], _shadow);
-    // Corps en losange : moitié haute claire, basse ombrée.
-    facet([(0.28, 0.64), (0.50, 0.50), (0.74, 0.64)], _mid);
-    facet([(0.28, 0.64), (0.74, 0.64), (0.50, 0.84)], _shadow);
-    // Aile avant, grande, en deux facettes.
-    facet([(0.40, 0.60), (0.34, 0.0), (0.52, 0.58)], _light);
-    facet([(0.52, 0.58), (0.34, 0.0), (0.64, 0.60)], _mid);
-
-    // Plis marqués d'un trait clair.
-    final fold = Paint()
-      ..color = Colors.white.withValues(alpha: 0.6)
-      ..strokeWidth = 0.8;
-    canvas.drawLine(Offset(w * 0.34, 0), Offset(w * 0.52, h * 0.58), fold);
-    canvas.drawLine(
-      Offset(w * 0.28, h * 0.64),
-      Offset(w * 0.74, h * 0.64),
-      fold,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_CranePainter old) => false;
-}
-
-/// Lanterne en papier (chōchin) suspendue : corps rouge rosé à nervures,
-/// fleur de sakura, coiffes sombres et pompon.
-class Chochin extends StatelessWidget {
-  const Chochin({super.key, this.width = 34, this.height = 58});
-
-  final double width;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: CustomPaint(size: Size(width, height), painter: _ChochinPainter()),
-    );
-  }
-}
-
-class _ChochinPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final cx = w / 2;
-    final dark = Paint()..color = _roofBottom;
-
-    // Cordon de suspension.
-    canvas.drawLine(
-      Offset(cx, 0),
-      Offset(cx, h * 0.12),
-      Paint()
-        ..color = _roofBottom
-        ..strokeWidth = 1.2,
-    );
-
-    // Corps arrondi, plus clair au centre.
-    final bodyRect = Rect.fromLTRB(w * 0.04, h * 0.15, w * 0.96, h * 0.85);
-    final body = RRect.fromRectAndRadius(
-      bodyRect,
-      Radius.elliptical(w * 0.46, h * 0.2),
-    );
-    canvas.drawRRect(
-      body,
-      Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0xFFD9544F), Color(0xFFF59292), Color(0xFFD9544F)],
-        ).createShader(bodyRect),
-    );
-    // Nervures horizontales du papier.
-    canvas.save();
-    canvas.clipRRect(body);
-    final rib = Paint()
-      ..color = const Color(0xFFA83A36).withValues(alpha: 0.35)
-      ..strokeWidth = 0.8;
-    for (var i = 1; i < 7; i++) {
-      final y = bodyRect.top + bodyRect.height * i / 7;
-      canvas.drawLine(Offset(bodyRect.left, y), Offset(bodyRect.right, y), rib);
-    }
-    canvas.restore();
-
-    _drawSakuraFlower(
-      canvas,
-      Offset(cx, h * 0.5),
-      w * 0.2,
-      petal: Colors.white.withValues(alpha: 0.92),
-    );
-
-    // Coiffes haute et basse.
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTRB(cx - w * 0.28, h * 0.10, cx + w * 0.28, h * 0.18),
-        const Radius.circular(2),
-      ),
-      dark,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTRB(cx - w * 0.24, h * 0.82, cx + w * 0.24, h * 0.89),
-        const Radius.circular(2),
-      ),
-      dark,
-    );
-    // Pompon.
-    canvas.drawRect(
-      Rect.fromLTRB(cx - w * 0.04, h * 0.89, cx + w * 0.04, h * 0.94),
-      dark,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(cx - w * 0.07, h)
-        ..lineTo(cx, h * 0.93)
-        ..lineTo(cx + w * 0.07, h)
-        ..close(),
-      Paint()..color = _vermilion,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_ChochinPainter old) => false;
-}
-
-/// Amulette omamori : sachet bleu aux coins du haut arrondis, liseré clair,
-/// fleur de sakura au centre, vagues en bas, cordon rose et petit nœud.
-class Omamori extends StatelessWidget {
-  const Omamori({super.key, this.width = 52, this.height = 80});
-
-  final double width;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: CustomPaint(size: Size(width, height), painter: _OmamoriPainter()),
-    );
-  }
-}
-
-class _OmamoriPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final cx = w / 2;
-    final top = h * 0.26;
-
-    // Cordon : boucle rose au-dessus du sachet.
-    canvas.drawPath(
-      Path()
-        ..moveTo(cx - w * 0.06, top + h * 0.02)
-        ..cubicTo(
-          cx - w * 0.36,
-          h * 0.0,
-          cx + w * 0.36,
-          h * 0.0,
-          cx + w * 0.06,
-          top + h * 0.02,
-        ),
-      Paint()
-        ..color = const Color(0xFFF59AAE)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w * 0.05
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // Sachet.
-    final bagRect = Rect.fromLTRB(w * 0.04, top, w * 0.96, h);
-    final bag = RRect.fromRectAndCorners(
-      bagRect,
-      topLeft: Radius.circular(w * 0.2),
-      topRight: Radius.circular(w * 0.2),
-      bottomLeft: Radius.circular(w * 0.08),
-      bottomRight: Radius.circular(w * 0.08),
-    );
-    canvas.drawRRect(
-      bag,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF7FA6E6), Color(0xFF5D88D4)],
-        ).createShader(bagRect),
-    );
-    // Liseré intérieur clair.
-    final inner = bag.deflate(w * 0.07);
-    canvas.drawRRect(
-      inner,
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.55)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = w * 0.025,
-    );
-
-    _drawSakuraFlower(
-      canvas,
-      Offset(cx, top + (h - top) * 0.4),
-      w * 0.21,
-      petal: const Color(0xFFFDE6EC),
-    );
-
-    // Vagues blanches en bas.
-    canvas.save();
-    canvas.clipRRect(inner);
-    final wave = Paint()
-      ..color = Colors.white.withValues(alpha: 0.85)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = w * 0.025;
-    final r = w * 0.12;
-    for (final (row, offset) in [(h * 0.86, 0.0), (h * 0.95, r)]) {
-      for (var x = offset; x < w + r; x += r * 2) {
-        for (final k in [1.0, 0.55]) {
-          canvas.drawArc(
-            Rect.fromCircle(center: Offset(x, row), radius: r * k),
-            pi,
-            pi,
-            false,
-            wave,
-          );
-        }
-      }
-    }
-    canvas.restore();
-
-    // Petit nœud rose au col.
-    final bowY = top + h * 0.015;
-    final bow = Paint()..color = const Color(0xFFF59AAE);
-    for (final side in [-1.0, 1.0]) {
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(cx + side * w * 0.11, bowY),
-          width: w * 0.2,
-          height: h * 0.075,
-        ),
-        bow,
-      );
-    }
-    canvas.drawCircle(
-      Offset(cx, bowY),
-      w * 0.055,
-      Paint()..color = AppColors.sakuraDeep,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_OmamoriPainter old) => false;
-}
-
-/// Coin décoratif : omamori penché posé sur des vagues seigaiha estompées.
+/// Coin décoratif : omamori (déjà penché) posé sur des vagues seigaiha
+/// estompées. Amulette à 18 px du bord droit et 8 px du bas.
 class OmamoriCorner extends StatelessWidget {
-  const OmamoriCorner({super.key, this.width = 130, this.height = 104});
+  const OmamoriCorner({super.key, this.width = 130, this.height = 108});
 
   final double width;
   final double height;
@@ -1292,14 +1250,7 @@ class OmamoriCorner extends StatelessWidget {
                 ),
               ),
             ),
-            Positioned(
-              right: width * 0.2,
-              bottom: height * 0.12,
-              child: Transform.rotate(
-                angle: 0.3,
-                child: Omamori(width: height * 0.52, height: height * 0.8),
-              ),
-            ),
+            const Positioned(right: 18, bottom: 8, child: Omamori()),
           ],
         ),
       ),
@@ -1326,473 +1277,4 @@ class FadedCorner extends StatelessWidget {
       child: child,
     );
   }
-}
-
-/// Lanterne en pierre (tōrō) gris-bleu : joyau, large toit arrondi aux pointes
-/// relevées, foyer à fenêtre chaude croisillonnée, plateau, pied trapu,
-/// rochers au sol, fleurs roses à gauche et herbes à droite.
-class StoneLantern extends StatelessWidget {
-  const StoneLantern({super.key, this.width = 150, this.height = 160});
-
-  final double width;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: CustomPaint(
-        size: Size(width, height),
-        painter: _StoneLanternPainter(),
-      ),
-    );
-  }
-}
-
-class _StoneLanternPainter extends CustomPainter {
-  static const _light = Color(0xFFC5D2E4);
-  static const _stone = Color(0xFF9DAFC8);
-  static const _dark = Color(0xFF7D91AE);
-  static const _deep = Color(0xFF687C99);
-
-  Shader _vertical(Rect rect, Color a, Color b) => LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [a, b],
-  ).createShader(rect);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final cx = w / 2;
-
-    // Halo chaud derrière le foyer.
-    canvas.drawCircle(
-      Offset(cx, h * 0.45),
-      w * 0.2,
-      Paint()
-        ..color = const Color(0xFFFFD27A).withValues(alpha: 0.35)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
-    );
-
-    // Pied trapu, évasé vers le bas, ombré à droite.
-    final foot = Path()
-      ..moveTo(w * 0.38, h * 0.64)
-      ..lineTo(w * 0.62, h * 0.64)
-      ..quadraticBezierTo(w * 0.64, h * 0.78, w * 0.70, h * 0.86)
-      ..lineTo(w * 0.30, h * 0.86)
-      ..quadraticBezierTo(w * 0.36, h * 0.78, w * 0.38, h * 0.64)
-      ..close();
-    canvas.drawPath(
-      foot,
-      Paint()
-        ..shader = _vertical(
-          Rect.fromLTRB(0, h * 0.64, w, h * 0.86),
-          _stone,
-          _dark,
-        ),
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.54, h * 0.64)
-        ..lineTo(w * 0.62, h * 0.64)
-        ..quadraticBezierTo(w * 0.64, h * 0.78, w * 0.70, h * 0.86)
-        ..lineTo(w * 0.58, h * 0.86)
-        ..close(),
-      Paint()..color = _dark.withValues(alpha: 0.6),
-    );
-
-    // Plateau sous le foyer.
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTRB(w * 0.26, h * 0.595, w * 0.74, h * 0.655),
-        Radius.circular(w * 0.03),
-      ),
-      Paint()
-        ..shader = _vertical(
-          Rect.fromLTRB(0, h * 0.595, w, h * 0.655),
-          _light,
-          _stone,
-        ),
-    );
-
-    // Foyer : cadre de pierre et fenêtre allumée à croisillons.
-    final box = RRect.fromRectAndRadius(
-      Rect.fromLTRB(w * 0.31, h * 0.38, w * 0.69, h * 0.6),
-      Radius.circular(w * 0.02),
-    );
-    canvas.drawRRect(box, Paint()..color = _stone);
-    final window = Rect.fromLTRB(w * 0.37, h * 0.415, w * 0.63, h * 0.575);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(window, Radius.circular(w * 0.015)),
-      Paint()
-        ..shader = const RadialGradient(
-          colors: [Color(0xFFFFF0B8), Color(0xFFFFC461), Color(0xFFF2994A)],
-          stops: [0, 0.6, 1],
-        ).createShader(window),
-    );
-    final bar = Paint()..color = _dark;
-    canvas.drawRect(
-      Rect.fromLTRB(cx - w * 0.008, window.top, cx + w * 0.008, window.bottom),
-      bar,
-    );
-    canvas.drawRect(
-      Rect.fromLTRB(window.left, h * 0.49, window.right, h * 0.497),
-      bar,
-    );
-
-    // Toit large, dessus bombé, pointes relevées.
-    final roofRect = Rect.fromLTRB(w * 0.04, h * 0.17, w * 0.96, h * 0.4);
-    final roof = Path()
-      ..moveTo(w * 0.05, h * 0.335)
-      ..quadraticBezierTo(w * 0.22, h * 0.32, w * 0.36, h * 0.22)
-      ..quadraticBezierTo(cx, h * 0.15, w * 0.64, h * 0.22)
-      ..quadraticBezierTo(w * 0.78, h * 0.32, w * 0.95, h * 0.335)
-      ..quadraticBezierTo(w * 0.96, h * 0.37, w * 0.9, h * 0.385)
-      ..quadraticBezierTo(cx, h * 0.41, w * 0.1, h * 0.385)
-      ..quadraticBezierTo(w * 0.04, h * 0.37, w * 0.05, h * 0.335)
-      ..close();
-    canvas.drawPath(
-      roof,
-      Paint()..shader = _vertical(roofRect, _light, _stone),
-    );
-    // Tranche du toit, plus sombre.
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.07, h * 0.36)
-        ..quadraticBezierTo(cx, h * 0.39, w * 0.93, h * 0.36)
-        ..quadraticBezierTo(w * 0.93, h * 0.375, w * 0.9, h * 0.385)
-        ..quadraticBezierTo(cx, h * 0.41, w * 0.1, h * 0.385)
-        ..quadraticBezierTo(w * 0.07, h * 0.375, w * 0.07, h * 0.36)
-        ..close(),
-      Paint()..color = _dark,
-    );
-
-    // Joyau (hōju) sur un petit disque.
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTRB(w * 0.43, h * 0.155, w * 0.57, h * 0.185),
-        Radius.circular(w * 0.02),
-      ),
-      Paint()..color = _stone,
-    );
-    final jewel = Path()
-      ..moveTo(cx, h * 0.06)
-      ..quadraticBezierTo(cx + w * 0.02, h * 0.1, cx + w * 0.055, h * 0.12)
-      ..quadraticBezierTo(cx + w * 0.07, h * 0.16, cx, h * 0.16)
-      ..quadraticBezierTo(cx - w * 0.07, h * 0.16, cx - w * 0.055, h * 0.12)
-      ..quadraticBezierTo(cx - w * 0.02, h * 0.1, cx, h * 0.06)
-      ..close();
-    canvas.drawPath(
-      jewel,
-      Paint()
-        ..shader = _vertical(
-          Rect.fromLTRB(0, h * 0.06, w, h * 0.16),
-          _light,
-          _stone,
-        ),
-    );
-
-    // Herbes à droite (derrière les rochers).
-    final blade = Paint()
-      ..color = const Color(0xFF9CCB9A)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = w * 0.018
-      ..strokeCap = StrokeCap.round;
-    for (final (x, tipX, tipY) in const [
-      (0.80, 0.84, 0.74),
-      (0.83, 0.92, 0.77),
-      (0.86, 0.97, 0.83),
-      (0.78, 0.76, 0.76),
-    ]) {
-      canvas.drawPath(
-        Path()
-          ..moveTo(w * x, h * 0.93)
-          ..quadraticBezierTo(w * x, h * 0.82, w * tipX, h * tipY),
-        blade,
-      );
-    }
-
-    // Rochers arrondis au pied.
-    for (final (l, t, r, b, c) in const [
-      (0.20, 0.84, 0.42, 0.97, _dark),
-      (0.56, 0.84, 0.82, 0.97, _dark),
-      (0.34, 0.86, 0.66, 0.99, _stone),
-      (0.12, 0.90, 0.28, 0.99, _stone),
-      (0.74, 0.90, 0.90, 0.99, _light),
-    ]) {
-      final rect = Rect.fromLTRB(w * l, h * t, w * r, h * b);
-      canvas.drawOval(rect, Paint()..shader = _vertical(rect, _light, c));
-    }
-    canvas.drawOval(
-      Rect.fromLTRB(w * 0.1, h * 0.97, w * 0.9, h),
-      Paint()..color = _deep.withValues(alpha: 0.15),
-    );
-
-    // Buisson fleuri à gauche.
-    final leaf = Paint()..color = const Color(0xFF9CCB9A);
-    for (final (x, y, a) in const [
-      (0.1, 0.9, -0.6),
-      (0.18, 0.88, 0.2),
-      (0.05, 0.94, -1.0),
-    ]) {
-      canvas.save();
-      canvas.translate(w * x, h * y);
-      canvas.rotate(a);
-      canvas.drawOval(
-        Rect.fromCenter(center: Offset.zero, width: w * 0.12, height: w * 0.05),
-        leaf,
-      );
-      canvas.restore();
-    }
-    for (final (x, y, s) in const [
-      (0.12, 0.84, 0.065),
-      (0.22, 0.87, 0.05),
-      (0.05, 0.88, 0.045),
-    ]) {
-      _drawSakuraFlower(
-        canvas,
-        Offset(w * x, h * y),
-        w * s,
-        petal: const Color(0xFFF7A8BD),
-        heart: AppColors.sakuraDeep,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_StoneLanternPainter old) => false;
-}
-
-/// Petit jardin (bas des Paramètres) : collines au loin, prairie, étang,
-/// pas japonais, cerisier en fleurs et lanterne en pierre au bord de l'eau.
-/// S'étire sur toute la largeur, le haut reste transparent.
-class GardenScene extends StatelessWidget {
-  const GardenScene({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: AspectRatio(
-        aspectRatio: 1.9,
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final w = box.maxWidth;
-            final h = box.maxHeight;
-            final lanternW = w * 0.26;
-            final lanternH = lanternW * 1.07;
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned.fill(child: CustomPaint(painter: _GardenPainter())),
-                Positioned(
-                  left: w * 0.80 - lanternW / 2,
-                  top: h * 0.86 - lanternH,
-                  child: StoneLantern(width: lanternW, height: lanternH),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _GardenPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    // Collines bleutées au loin.
-    canvas.drawPath(
-      Path()
-        ..moveTo(-w * 0.05, h * 0.52)
-        ..quadraticBezierTo(w * 0.22, h * 0.26, w * 0.5, h * 0.5)
-        ..close(),
-      Paint()..color = const Color(0xFFC3DAEE),
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.38, h * 0.52)
-        ..cubicTo(w * 0.55, h * 0.3, w * 0.85, h * 0.28, w * 1.05, h * 0.42)
-        ..lineTo(w * 1.05, h * 0.52)
-        ..close(),
-      Paint()..color = const Color(0xFFB9D3EC),
-    );
-
-    // Prairie au bord supérieur ondulé.
-    final ground = Path()
-      ..moveTo(0, h * 0.54)
-      ..cubicTo(w * 0.3, h * 0.46, w * 0.65, h * 0.58, w, h * 0.5)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(
-      ground,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [_grassLight, _grass],
-        ).createShader(Rect.fromLTRB(0, h * 0.46, w, h)),
-    );
-
-    // Étang : rive claire, eau en dégradé, petites rides.
-    final pond = Rect.fromCenter(
-      center: Offset(w * 0.5, h * 0.8),
-      width: w * 0.44,
-      height: h * 0.2,
-    );
-    canvas.drawOval(
-      pond.inflate(w * 0.012),
-      Paint()..color = const Color(0xFFEAF3EC),
-    );
-    canvas.drawOval(
-      pond,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFD5E9F8), Color(0xFFB7D7F1)],
-        ).createShader(pond),
-    );
-    final ripple = Paint()
-      ..color = Colors.white.withValues(alpha: 0.8)
-      ..strokeWidth = 1.4
-      ..strokeCap = StrokeCap.round;
-    for (final (x, y, l) in const [
-      (0.42, 0.76, 0.06),
-      (0.52, 0.82, 0.08),
-      (0.6, 0.77, 0.04),
-    ]) {
-      canvas.drawLine(Offset(w * x, h * y), Offset(w * (x + l), h * y), ripple);
-    }
-    // Deux nénuphars.
-    for (final (x, y) in const [(0.36, 0.82), (0.62, 0.85)]) {
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset(w * x, h * y),
-          width: w * 0.045,
-          height: h * 0.03,
-        ),
-        Paint()..color = _grassDeep,
-      );
-    }
-    _drawSakuraFlower(
-      canvas,
-      Offset(w * 0.365, h * 0.81),
-      w * 0.012,
-      petal: AppColors.sakura,
-    );
-
-    // Pas japonais qui mènent à la lanterne.
-    for (final (x, y, s) in const [
-      (0.62, 0.97, 1.0),
-      (0.7, 0.92, 0.85),
-      (0.77, 0.885, 0.7),
-    ]) {
-      final rect = Rect.fromCenter(
-        center: Offset(w * x, h * y),
-        width: w * 0.07 * s,
-        height: h * 0.05 * s,
-      );
-      canvas.drawOval(
-        rect.shift(Offset(0, h * 0.008)),
-        Paint()..color = _grassDeep,
-      );
-      canvas.drawOval(rect, Paint()..color = const Color(0xFFD6DEEA));
-    }
-
-    // Cerisier à gauche : tronc courbe, deux branches, nuages de fleurs.
-    final bark = Paint()
-      ..color = AppColors.branch
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.12, h * 0.9)
-        ..quadraticBezierTo(w * 0.1, h * 0.6, w * 0.16, h * 0.36),
-      bark..strokeWidth = w * 0.022,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.13, h * 0.58)
-        ..quadraticBezierTo(w * 0.2, h * 0.48, w * 0.27, h * 0.42),
-      bark..strokeWidth = w * 0.012,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(w * 0.12, h * 0.66)
-        ..quadraticBezierTo(w * 0.07, h * 0.56, w * 0.04, h * 0.48),
-      bark..strokeWidth = w * 0.01,
-    );
-    const blossoms = [
-      (0.16, 0.3, 0.085, Color(0xFFF8C9D5)),
-      (0.08, 0.38, 0.07, Color(0xFFF6B3C4)),
-      (0.26, 0.37, 0.07, Color(0xFFF6B3C4)),
-      (0.04, 0.46, 0.05, Color(0xFFF8C9D5)),
-      (0.2, 0.22, 0.06, Color(0xFFFAD6DF)),
-      (0.3, 0.44, 0.045, Color(0xFFF8C9D5)),
-    ];
-    for (final (x, y, r, c) in blossoms) {
-      canvas.drawCircle(Offset(w * x, h * y), w * r, Paint()..color = c);
-    }
-    for (final (x, y) in const [
-      (0.12, 0.28),
-      (0.22, 0.34),
-      (0.07, 0.4),
-      (0.18, 0.2),
-    ]) {
-      _drawSakuraFlower(canvas, Offset(w * x, h * y), w * 0.014);
-    }
-    // Ombre douce au pied de l'arbre.
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: Offset(w * 0.13, h * 0.91),
-        width: w * 0.16,
-        height: h * 0.04,
-      ),
-      Paint()..color = _grassDeep,
-    );
-
-    // Pétales qui tombent.
-    final petal = Paint()..color = AppColors.sakura;
-    for (final (x, y, a) in const [
-      (0.34, 0.3, 0.6),
-      (0.4, 0.5, -0.4),
-      (0.3, 0.62, 1.1),
-      (0.46, 0.38, 0.2),
-      (0.22, 0.72, -0.8),
-    ]) {
-      canvas.save();
-      canvas.translate(w * x, h * y);
-      canvas.rotate(a);
-      canvas.drawOval(
-        Rect.fromCenter(
-          center: Offset.zero,
-          width: w * 0.018,
-          height: w * 0.01,
-        ),
-        petal,
-      );
-      canvas.restore();
-    }
-
-    // Touffes d'herbe.
-    final blade = Paint()
-      ..color = _grassDeep
-      ..strokeWidth = 1.6
-      ..strokeCap = StrokeCap.round;
-    for (final x in const [0.3, 0.92, 0.04, 0.68]) {
-      final base = Offset(w * x, h * 0.95);
-      for (final dx in const [-0.012, 0.0, 0.012]) {
-        canvas.drawLine(base, base + Offset(w * dx * 1.5, -h * 0.05), blade);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_GardenPainter old) => false;
 }
