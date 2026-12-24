@@ -20,6 +20,12 @@ abstract final class AppColors {
   static const successSoft = Color(0xFFE5F6E9);
   static const error = Color(0xFFD93F45);
   static const errorSoft = Color(0xFFFDE8E8);
+
+  /// Contours fins (1 px) des réponses QCM et de la carte de résultat.
+  static const successChoiceBorder = Color(0xFFA5D8B3);
+  static const errorChoiceBorder = Color(0xFFF1B1B3);
+  static const successCardBorder = Color(0xFFBFE3CA);
+  static const errorCardBorder = Color(0xFFF6CACB);
   static const orange = Color(0xFFE58A1F);
   static const orangeSoft = Color(0xFFFFF0DD);
 

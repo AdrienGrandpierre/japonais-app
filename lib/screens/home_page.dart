@@ -83,7 +83,8 @@ class _HomeHeader extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          Positioned(right: -6, top: topInset, child: const SakuraBranch()),
+          // Part du vrai bord haut, derrière la barre d'état (comme au lancement).
+          const Positioned(right: -6, top: 0, child: SakuraBranch()),
           Positioned(
             left: 20,
             top: topInset + 14,

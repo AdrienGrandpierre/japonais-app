@@ -24,6 +24,14 @@ class MyApp extends StatelessWidget {
       title: _title,
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
+      // Barre d'état transparente à icônes foncées : l'heure reste lisible
+      // par-dessus le fond clair et la branche de sakura des en-têtes.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark.copyWith(
+          statusBarColor: Colors.transparent,
+        ),
+        child: child!,
+      ),
       home: const MainShell(),
     );
   }

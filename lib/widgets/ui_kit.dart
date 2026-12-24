@@ -22,28 +22,33 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: SizedBox(
-        height: 64,
-        child: Stack(
-          // La branche dépasse un peu sous l'en-tête, derrière les onglets.
-          clipBehavior: Clip.none,
-          children: [
-            const WaveCorner(
-              width: 280,
-              height: 50,
-              opacity: 0.5,
-              fill: AppColors.background,
-            ),
-            // Branche à 79 % de sa taille de référence (200 × 92).
-            const Positioned(
-              right: -6,
-              top: 0,
-              child: SakuraBranch(width: 158),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+    final topInset = MediaQuery.paddingOf(context).top;
+    return SizedBox(
+      height: topInset + 64,
+      child: Stack(
+        // La branche dépasse un peu sous l'en-tête, derrière les onglets.
+        clipBehavior: Clip.none,
+        children: [
+          // Vagues collées en bas à droite de l'en-tête (elles se placent seules).
+          const WaveCorner(
+            width: 280,
+            height: 50,
+            opacity: 0.5,
+            fill: AppColors.background,
+          ),
+          // Branche à 79 % de sa taille de référence (200 × 92). Elle part du
+          // vrai bord haut de l'écran, derrière la barre d'état, comme au
+          // lancement : sa coupe tombe sur le bord de l'écran.
+          const Positioned(right: -6, top: 0, child: SakuraBranch(width: 158)),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: topInset,
+            height: 64,
+            child: SafeArea(
+              top: false,
+              bottom: false,
+              minimum: const EdgeInsets.symmetric(horizontal: 8),
               child: Row(
                 children: [
                   if (onBack != null)
@@ -75,8 +80,8 @@ class SectionHeader extends StatelessWidget {
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -611,6 +616,8 @@ class ScoreRing extends StatelessWidget {
       // 4 px dans la liste Phrases (46), 3 px dans la liste Lecture (36).
       strokeWidth: (size * 0.09).roundToDouble(),
       color: _color,
+      // Disque blanc : les vagues de la carte ne passent pas dans le cercle.
+      fill: Colors.white,
       bloom: score >= 5,
       child: score < 0
           ? Icon(Icons.priority_high, color: _color, size: size * 0.4)
@@ -619,7 +626,12 @@ class ScoreRing extends StatelessWidget {
               style: TextStyle(
                 fontSize: size * 0.24,
                 fontWeight: FontWeight.w800,
-                color: score == 0 ? AppColors.muted : _color,
+                color: switch (score) {
+                  0 => AppColors.muted,
+                  // Arc orange, mais pourcentage foncé (lisible sur blanc).
+                  < 4 => AppColors.familiarText,
+                  _ => _color,
+                },
               ),
             ),
     );
@@ -640,6 +652,7 @@ class ProgressRing extends StatelessWidget {
     this.gradient,
     this.raised = false,
     this.bloom = false,
+    this.fill,
     this.child,
   }) : assert(color != null || gradient != null);
 
@@ -648,6 +661,9 @@ class ProgressRing extends StatelessWidget {
   final double strokeWidth;
   final Color? color;
   final Gradient? gradient;
+
+  /// Disque plein sous l'anneau (ex. blanc dans les listes, sur les vagues).
+  final Color? fill;
 
   /// Piste en relief (anneaux de l'Accueil) : ombre portée + ombre intérieure.
   final bool raised;
@@ -674,6 +690,7 @@ class ProgressRing extends StatelessWidget {
               color: color,
               gradient: gradient,
               raised: raised,
+              fill: fill,
             ),
           ),
           if (child != null) Center(child: child),
@@ -698,6 +715,7 @@ class _ProgressRingPainter extends CustomPainter {
     required this.color,
     required this.gradient,
     required this.raised,
+    required this.fill,
   });
 
   final double value;
@@ -705,6 +723,7 @@ class _ProgressRingPainter extends CustomPainter {
   final Color? color;
   final Gradient? gradient;
   final bool raised;
+  final Color? fill;
 
   static const _track = Color(0xFFE8EEF5);
 
@@ -729,6 +748,14 @@ class _ProgressRingPainter extends CustomPainter {
         Paint()
           ..color = const Color(0x2E1E3F73)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+      );
+    }
+    final fill = this.fill;
+    if (fill != null) {
+      canvas.drawCircle(
+        center,
+        radius + strokeWidth / 2,
+        Paint()..color = fill,
       );
     }
     canvas.drawPath(ring, Paint()..color = _track);
@@ -788,7 +815,8 @@ class _ProgressRingPainter extends CustomPainter {
       old.strokeWidth != strokeWidth ||
       old.color != color ||
       old.gradient != gradient ||
-      old.raised != raised;
+      old.raised != raised ||
+      old.fill != fill;
 }
 
 enum ChoiceState { neutral, correct, wrong, dimmed }
@@ -841,6 +869,18 @@ class ChoiceCard extends StatelessWidget {
           color: background,
           borderRadius: shape,
           boxShadow: AppColors.paperShadow,
+        ),
+        // Contour fin des réponses vertes / rouges, dessiné par-dessus :
+        // il ne change ni la taille ni la position du contenu.
+        foregroundDecoration: BoxDecoration(
+          borderRadius: shape,
+          border: switch (state) {
+            ChoiceState.correct => Border.all(
+              color: AppColors.successChoiceBorder,
+            ),
+            ChoiceState.wrong => Border.all(color: AppColors.errorChoiceBorder),
+            _ => null,
+          },
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -932,10 +972,41 @@ class PromptCard extends StatelessWidget {
   /// Décor suspendu au bord haut, à droite (ex. chōchin).
   final Widget? hangingDecoration;
 
+  static const _padding = 20.0;
+  static const _hangingRight = 18.0;
+
+  /// Écart minimal entre le texte principal (`PromptText`) et l'objet.
+  static const _decorationGap = 8.0;
+
+  /// Largeur des objets décoratifs connus (0 pour un autre widget).
+  static double _decorationWidth(Widget? decoration) => switch (decoration) {
+    OrigamiCrane(:final width) => width,
+    Torii(:final width) => width,
+    Daruma(:final width) => width,
+    Koi(:final width) => width,
+    Chochin(:final width) => width,
+    _ => 0,
+  };
+
   @override
   Widget build(BuildContext context) {
     const top = Color(0xFFF7FAFE);
     const bottom = Color(0xFFE2EEFB);
+    // Retrait du texte principal, des deux côtés pour qu'il reste centré :
+    // il s'arrête à 8 px au moins de l'objet.
+    final textInset = [
+      0.0,
+      if (extraDecoration != null)
+        _decorationWidth(extraDecoration) +
+            extraRight +
+            _decorationGap -
+            _padding,
+      if (hangingDecoration != null)
+        _decorationWidth(hangingDecoration) +
+            _hangingRight +
+            _decorationGap -
+            _padding,
+    ].reduce(max);
     return Container(
       constraints: BoxConstraints(minHeight: minHeight),
       decoration: BoxDecoration(
@@ -980,13 +1051,154 @@ class PromptCard extends StatelessWidget {
                 child: extraDecoration!,
               ),
             if (hangingDecoration != null)
-              Positioned(right: 18, top: 0, child: hangingDecoration!),
+              Positioned(
+                right: _hangingRight,
+                top: 0,
+                child: hangingDecoration!,
+              ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 34, 20, 26),
-              child: Center(child: child),
+              padding: const EdgeInsets.fromLTRB(_padding, 34, _padding, 26),
+              child: Center(
+                child: _PromptTextInset(inset: textInset, child: child),
+              ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Retrait du texte principal d'une `PromptCard`, lu par `PromptText`.
+class _PromptTextInset extends InheritedWidget {
+  const _PromptTextInset({required this.inset, required super.child});
+
+  final double inset;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PromptTextInset>()?.inset ??
+      0;
+
+  @override
+  bool updateShouldNotify(_PromptTextInset old) => old.inset != inset;
+}
+
+/// Texte principal d'une `PromptCard`, centré et jamais à moins de 8 px de
+/// l'objet décoratif. Garde sa taille s'il tient sur une ligne ; sinon il
+/// est réduit jusqu'à [minScale] de sa taille, puis passe sur plusieurs lignes
+/// de largeur équilibrée (pas de mot seul sur la dernière ligne).
+class PromptText extends StatelessWidget {
+  const PromptText(
+    this.text, {
+    super.key,
+    required this.style,
+    this.minScale = 0.75,
+  });
+
+  final String text;
+  final TextStyle style;
+  final double minScale;
+
+  /// Espace avant ? ! : ; » et après « : insécable, la ponctuation ne
+  /// part jamais seule à la ligne (rendu identique).
+  static final _frenchSpace = RegExp(r' (?=[?!:;»])|(?<=«) ');
+
+  @override
+  Widget build(BuildContext context) {
+    final display = text.replaceAll(_frenchSpace, ' ');
+    final base = DefaultTextStyle.of(context).style.merge(style);
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+
+    TextPainter measure(TextStyle style) => TextPainter(
+      text: TextSpan(text: display, style: style),
+      textAlign: TextAlign.center,
+      textDirection: direction,
+      textScaler: scaler,
+    )..layout();
+
+    double naturalWidth(TextStyle style) {
+      final painter = measure(style);
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: _PromptTextInset.of(context)),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final maxWidth = box.maxWidth;
+          final minSize = base.fontSize! * minScale;
+          // Réduit jusqu'à tenir sur une ligne (la largeur n'est pas tout à
+          // fait proportionnelle à la taille : on remesure), sans passer
+          // sous [minScale].
+          var fitted = base;
+          var oneLine = naturalWidth(base);
+          for (var i = 0; i < 4 && oneLine > maxWidth; i++) {
+            final size = fitted.fontSize!;
+            final next = max(minSize, size * maxWidth / oneLine * 0.99);
+            if (next >= size) break;
+            fitted = fitted.copyWith(fontSize: next);
+            oneLine = naturalWidth(fitted);
+          }
+          if (oneLine <= maxWidth) {
+            return Text(display, textAlign: TextAlign.center, style: fitted);
+          }
+
+          // Variantes séparées par « / » : si chacune tient sur sa ligne,
+          // on ne coupe qu'après les « / » (« Dormir / » « Se coucher »).
+          var wrapped = display;
+          final variants = display.split(' / ');
+          if (variants.length > 1) {
+            final kept = [
+              for (final (i, v) in variants.indexed)
+                '${v.replaceAll(' ', ' ')}'
+                    '${i < variants.length - 1 ? ' /' : ''}',
+            ];
+            final fits = kept.every((v) {
+              final painter = TextPainter(
+                text: TextSpan(text: v, style: fitted),
+                textDirection: direction,
+                textScaler: scaler,
+              )..layout();
+              final ok = painter.width <= maxWidth;
+              painter.dispose();
+              return ok;
+            });
+            if (fits) wrapped = kept.join(' ');
+          }
+
+          int lineCount(double width) {
+            final painter = TextPainter(
+              text: TextSpan(text: wrapped, style: fitted),
+              textAlign: TextAlign.center,
+              textDirection: direction,
+              textScaler: scaler,
+            )..layout(maxWidth: width);
+            final count = painter.computeLineMetrics().length;
+            painter.dispose();
+            return count;
+          }
+
+          // Plusieurs lignes : la largeur la plus étroite qui garde le même
+          // nombre de lignes équilibre leur longueur.
+          final lines = lineCount(maxWidth);
+          var low = oneLine / lines;
+          var high = maxWidth;
+          for (var i = 0; i < 12 && high - low > 1; i++) {
+            final mid = (low + high) / 2;
+            if (lineCount(mid) <= lines) {
+              high = mid;
+            } else {
+              low = mid;
+            }
+          }
+          return SizedBox(
+            width: min(maxWidth, high.ceilToDouble() + 1),
+            child: Text(wrapped, textAlign: TextAlign.center, style: fitted),
+          );
+        },
       ),
     );
   }
@@ -1253,6 +1465,16 @@ class FeedbackBox extends StatelessWidget {
         color: Colors.white,
         borderRadius: shape,
         boxShadow: AppColors.paperShadow,
+      ),
+      // Contour fin par-dessus (bandeau compris), sans décaler le contenu ;
+      // les pétales de « Correct ! » restent au-dessus.
+      foregroundDecoration: BoxDecoration(
+        borderRadius: shape,
+        border: Border.all(
+          color: correct
+              ? AppColors.successCardBorder
+              : AppColors.errorCardBorder,
+        ),
       ),
       child: ClipRRect(
         borderRadius: shape,

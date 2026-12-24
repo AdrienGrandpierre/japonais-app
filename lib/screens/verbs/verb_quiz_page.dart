@@ -277,14 +277,13 @@ class _VerbQuizPageState extends State<VerbQuizPage>
   }
 
   Widget _buildConjugatedFrench(ThemeData theme) {
-    return Text(
+    return PromptText(
       '« ${_targetForm.french.replaceAll(_registerSuffix, '')} »',
       style: const TextStyle(
         fontSize: 26,
         fontWeight: FontWeight.w800,
         color: AppColors.navy,
       ),
-      textAlign: TextAlign.center,
     );
   }
 
@@ -383,14 +382,13 @@ class _VerbQuizPageState extends State<VerbQuizPage>
               style: TextStyle(fontSize: 14, color: AppColors.navy),
             ),
             const SizedBox(height: 6),
-            Text(
+            PromptText(
               _currentVerb.french,
               style: const TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.w800,
                 color: onContainer,
               ),
-              textAlign: TextAlign.center,
             ),
           ],
           VerbDifficulty.normal => [
@@ -441,19 +439,25 @@ class _VerbQuizPageState extends State<VerbQuizPage>
     return ChoiceCard(
       state: _choiceState(i),
       onTap: () => _onChoiceTap(i),
-      // Terminaison mise en valeur seulement après la réponse.
-      leading: Text.rich(
-        _withEnding(
-          choice.japanese,
-          _answered ? choice.ending : null,
-          const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
-            color: AppColors.navy,
+      // Terminaison mise en valeur seulement après la réponse. Le verbe
+      // reste sur une ligne : réduit s'il est trop long, sinon à sa taille.
+      leading: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text.rich(
+          _withEnding(
+            choice.japanese,
+            _answered ? choice.ending : null,
+            const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: AppColors.navy,
+            ),
+            theme,
           ),
-          theme,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          softWrap: false,
         ),
-        textAlign: TextAlign.center,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -17,15 +17,15 @@ class ReadingPrompt extends StatelessWidget {
       minHeight: 170,
       // Lanterne d'izakaya : le mot se lit comme une enseigne.
       hangingDecoration: const Chochin(),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          word.japanese,
-          style: const TextStyle(
-            fontSize: 64,
-            fontWeight: FontWeight.w800,
-            color: AppColors.navy,
-          ),
+      // Un mot d'enseigne ne se coupe pas : il peut descendre à 50 % de sa
+      // taille pour tenir sur une ligne à côté de la lanterne.
+      child: PromptText(
+        word.japanese,
+        minScale: 0.5,
+        style: const TextStyle(
+          fontSize: 64,
+          fontWeight: FontWeight.w800,
+          color: AppColors.navy,
         ),
       ),
     );

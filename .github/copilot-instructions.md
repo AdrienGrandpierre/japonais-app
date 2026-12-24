@@ -8,7 +8,7 @@ L'interface est entièrement en français. Le nom affiché est "Hanasō".
 ## Stack technique
 - **Framework** : Flutter (Dart SDK ^3.11.4, Material 3)
 - **Packages** : `flutter_tts` (synthèse vocale japonaise), `shared_preferences` (persistance locale)
-- **Dev** : `flutter_launcher_icons` (icône : `dart run flutter_launcher_icons`) et `flutter_native_splash` (lancement natif : `dart run flutter_native_splash:create`), configurés dans `pubspec.yaml` à partir de `hanaso-assets/icone/` et `hanaso-assets/lancement/` (fichiers sources, pas déclarés dans les assets)
+- **Dev** : `flutter_launcher_icons` (icône : `dart run flutter_launcher_icons`) et `flutter_native_splash` (lancement natif : `dart run flutter_native_splash:create`), configurés dans `pubspec.yaml` à partir de `assets/icone/` (icône adaptative Android avec couche monochrome pour les icônes à thème, variantes iOS sombre et teintée) et `hanaso-assets/lancement/` (fichiers sources, pas déclarés dans les assets)
 - **Plateformes** : Android, iOS, Web, Windows, Linux, macOS
 
 ## Architecture des fichiers
@@ -53,7 +53,7 @@ lib/
     ├── decorations.dart   # Décors dessinés d'après hanaso-assets/illustrations/svg (pas d'images) : SakuraBranch, SakuraBloom (fleur à 100 %), OrigamiCrane, Torii, Daruma, Koi, Chochin, Omamori, Sensu (éventail), PetalShower (pétales du « Correct ! »),
     │                      #   HomeLandscape, GardenScene (Paramètres), PhrasesLandscape, ReadingLandscape, VerbsLandscape, SeigaihaPattern, OmamoriCorner, FadedCorner
     ├── ui_kit.dart        # Composants partagés : SectionHeader, LandscapeBackdrop (paysage en bas, derrière le contenu), WaveCorner (vagues de coin teintables), PillTabBar, SoftCard, WaveCard (carte de liste à vagues, rose + sakura si dépliée), FrostButton, ResultButtons, SpeakButton (40 × 40), ScoreRing, ProgressRing,
-    │                      #   ChoiceCard (+ ChoiceState), PromptCard (bleue, décor optionnel), InfoBlock (objet décoratif `trailing` optionnel), SearchField, CategoryTitle, FeedbackBox (pétales si correct, daruma si raté)
+    │                      #   ChoiceCard (+ ChoiceState), PromptCard (bleue, décor optionnel) + PromptText (texte principal centré, à 8 px au moins de l'objet : réduit jusqu'à 75 %, puis lignes équilibrées coupées de préférence après « / »), InfoBlock (objet décoratif `trailing` optionnel), SearchField, CategoryTitle, FeedbackBox (pétales si correct, daruma si raté)
     ├── phrase_card.dart   # Ligne de liste en WaveCard (ScoreRing, écoute, chevron qui déplie contexte/dialogue) + PhraseDialogView
     └── reading_word_views.dart  # ReadingPrompt (mot en grand, chōchin suspendu) + ReadingAnswer (correction) + readingCategoryStyle (icône/couleur par catégorie)
 ```
@@ -78,7 +78,7 @@ lib/
 
 ## Logique du quiz de phrases (PhraseQuizPage)
 - **Un seul sens** : Français → Japonais (pas de sélecteur de mode, pas de JP → FR ni de mixte)
-- **Affichage** : `PromptCard` décorée d'une grue en origami (« Comment dit-on en japonais ? » + phrase française) + « Voir la réponse » (`FrostButton`) ; une fois dévoilé : rappel de la phrase française, carte réponse (japonais, romanji, écoute, Contexte, Dialogue) et `ResultButtons`
+- **Affichage** : `PromptCard` décorée d'une grue en origami (« Comment dit-on en japonais ? » + phrase française) + « Voir la réponse » (`FrostButton`) ; une fois dévoilé : rappel de la phrase française, carte réponse blanche unie (japonais, romanji, écoute, Contexte, Dialogue) et `ResultButtons`
 - **Score** : chaque phrase a un score de -5 à +5 (persisté dans SharedPreferences sous la clé `phrasePerformance` via `PerformanceRepository`), détenu par `MainShell` et partagé avec l'Accueil, le Quiz et la Liste
 - **Sélection pondérée** : poids = `(5 - score).clamp(1, 10)` — les phrases mal maîtrisées apparaissent plus souvent
 - **Clé unique phrase** : `"$japanese|$romanji|$french"`
@@ -116,26 +116,26 @@ lib/
 - **MainShell** : `NavigationBar` en bas + `IndexedStack` (l'état de chaque onglet est conservé)
 - **Onglets** (`AppSection`) : Accueil (défaut) / Phrases / Verbes / Lecture / Paramètres
 - **Bouton retour** : `PopScope` dans MainShell → revient à l'Accueil depuis un autre onglet, ne quitte l'app que depuis l'Accueil
-- **En-tête des modules** (`SectionHeader`) : flèche retour (`onBack` → Accueil, passé par MainShell), titre, actions, branche de sakura
+- **En-tête des modules** (`SectionHeader`) : flèche retour (`onBack` → Accueil, passé par MainShell), titre, actions, branche de sakura qui part du vrai bord haut de l'écran, derrière la barre d'état (comme sur l'Accueil et le lancement) ; barre d'état transparente à icônes foncées (`AnnotatedRegion` dans `main.dart`)
 - **Phrases** : `PillTabBar` Quiz / Liste ; **Verbes** : `PillTabBar` Facile / Normal / Difficile ; **Lecture** : `PillTabBar` Facile / Normal / Liste (TabBar stylée en pilule, `AutomaticKeepAliveClientMixin` sur les onglets)
 - **Ajouter un module** : nouvelle valeur dans `AppSection` + cas dans `MainShell._buildSection` ; max 5 onglets (déjà atteint : il faudra déplacer Paramètres, ex. icône sur l'Accueil)
 - Pas de tiroir, pas de navigation nommée, pas de `Navigator.push` entre modules
 
 ## Design (UI)
 - Inspiré d'un moodboard « Japon doux » : fond bleu ciel (`AppColors.background`), cartes blanches arrondies (18–22), texte navy, onglets `PillTabBar` et boutons d'action `FrostButton` (Voir la réponse, Suivant) en pilule « givrée » (`AppColors.frostGradient`) avec vagues dans les coins, Raté/Réussi (`ResultButtons`) en pilules givrées teintées rouge/verte (pastille ✗/✓, vagues colorées dans le coin extérieur)
-- Rendu « papier découpé » : pas de contour sur les cartes, réponses, recherche, onglets et boutons, mais `AppColors.paperShadow` (deux ombres bleu nuit) ; `paperShadowLight` pour les boutons audio et pastilles d'icône, `tabShadow` pour l'onglet actif, `navBarShadow` pour la barre du bas
+- Rendu « papier découpé » : pas de contour sur les cartes, réponses neutres, recherche, onglets et boutons, mais `AppColors.paperShadow` (deux ombres bleu nuit) ; `paperShadowLight` pour les boutons audio et pastilles d'icône, `tabShadow` pour l'onglet actif, `navBarShadow` pour la barre du bas
 - Couleurs lisibles : vert `success` #23863F, rouge `error` #D93F45 ; chips « Familier » `familiarText`/`familiarSoft`, chips de forme et « Poli » `chipBlueText`/`chipBlueSoft`
 - Rōmaji toujours en `AppColors.primary`, graisse 600 (terminaison mise en avant : radical 400 + terminaison 700 ; phrases d'exemple : 400) ; libellés des formes courantes en `muted` ; mot de la question en navy
-- QCM : `ChoiceCard` blanche, après réponse fond vert/rouge doux + pastille ✓/✗ à droite (mêmes pastilles que `ResultButtons`) ; `FeedbackBox` = bandeau coloré à vagues (« Correct ! » avec pétales `PetalShower` qui dépassent de la carte / « Raté ! » avec petit daruma penché, qui disparaît s'il manque de place) + corps blanc, « Réponse correcte : » si raté
+- QCM : `ChoiceCard` blanche, après réponse fond vert/rouge doux + contour 1 px (`successChoiceBorder`/`errorChoiceBorder`, en `foregroundDecoration` : le contenu ne bouge pas) + pastille ✓/✗ à droite (mêmes pastilles que `ResultButtons`) ; `FeedbackBox` = bandeau coloré à vagues (« Correct ! » avec pétales `PetalShower` qui dépassent de la carte / « Raté ! » avec petit daruma penché, qui disparaît s'il manque de place) + corps blanc, contour 1 px `successCardBorder`/`errorCardBorder`, « Réponse correcte : » si raté ; réponses Verbes sur une ligne (`FittedBox` scaleDown)
 - Décors japonais dessinés (`widgets/decorations.dart`, moteur `paper_art.dart`) : aplats superposés avec ombres douces, convertis depuis `hanaso-assets/illustrations/svg/` (les PNG du dossier servent de modèles de comparaison, pas d'assets) ; sakura + vagues dans les en-têtes, sakura dans les cartes de question, vagues dans les cartes de liste (`WaveCard`), vagues seigaiha estompées (`FadedCorner`), placement fixe (jamais aléatoire) :
-  - cartes de question (`PromptCard.extraDecoration`, coin bas droit devant les vagues) : grue (Phrases), torii (Verbes facile), daruma (Verbes normal), carpe koï (Verbes difficile) ; chōchin suspendu sur la carte du mot de Lecture (`hangingDecoration`)
+  - cartes de question (`PromptCard.extraDecoration`, coin bas droit devant les vagues) : grue (Phrases), torii (Verbes facile), daruma (Verbes normal), carpe koï (Verbes difficile) ; chōchin suspendu sur la carte du mot de Lecture (`hangingDecoration`, mot réduit jusqu'à 50 % sans jamais se couper) ; le texte principal (`PromptText`) garde la place de l'objet des deux côtés
   - cartes de réponse (`InfoBlock.trailing`) : grue à droite du « Contexte » (Phrases), éventail à droite du « Où on le voit » (Lecture normal seulement)
   - `OmamoriCorner` (amulette sur vagues seigaiha) dans le coin bas-droit du feedback Verbes (`FeedbackBox.cornerDecoration`) ; l'exemple garde 70 px à droite et son bouton Écouter suit la phrase japonaise
   - paysages pâles en bas d'écran via `LandscapeBackdrop` (derrière le contenu, ils glissent sous la barre du bas grâce à `extendBody`) : Fuji / torii (Phrases, question et réponse), pagode (Lecture normal ; Lecture facile sur la question seulement, 48 px plus bas), pont (Verbes, question seulement) ; paysage Fuji / lac / pagode / chemin en bas de l'Accueil (`SliverFillRemaining`, défile sur petit écran), jardin avec lanterne en pierre en bas des Paramètres
   - règle : grands décors intégrés en arrière-plan ; petits objets seulement aux places ci-dessus ; pas de bloc rose dans les quiz/réponses (le rose est réservé à la phrase dépliée de la liste)
 - Avec `extendBody`, le corps passe sous la barre du bas : chaque page garde son contenu au-dessus avec `SafeArea` ou `MediaQuery.paddingOf(context).bottom`
 - Toujours réutiliser `AppColors` et les composants de `ui_kit.dart` plutôt que des couleurs / widgets Material bruts
-- Score affiché en anneau (`ScoreRing`, basé sur `ProgressRing`) : % = série de réussites × 20, couleur selon le score, rouge avec « ! » si score négatif, fleur de cerisier à 100 % ; anneaux de l'Accueil en dégradé `pillGradient`, en relief, fleur à 100 %
+- Score affiché en anneau (`ScoreRing`, basé sur `ProgressRing`) : % = série de réussites × 20, couleur selon le score, rouge avec « ! » si score négatif, pourcentage orange en `familiarText`, disque blanc sous l'anneau (`ProgressRing.fill`) pour masquer les vagues, fleur de cerisier à 100 % ; anneaux de l'Accueil en dégradé `pillGradient`, en relief, fleur à 100 %
 
 ## Conventions de code
 - Dart idiomatique, classes immutables avec `const` constructors

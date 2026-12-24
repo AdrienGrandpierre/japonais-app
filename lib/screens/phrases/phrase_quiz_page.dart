@@ -103,9 +103,8 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
             style: TextStyle(fontSize: 14, color: AppColors.navy),
           ),
           const SizedBox(height: 14),
-          Text(
+          PromptText(
             _currentPhrase.french,
-            textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
@@ -147,12 +146,7 @@ class _PhraseQuizPageState extends State<PhraseQuizPage>
     final phrase = _currentPhrase;
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFFEFF5FD), Colors.white],
-          stops: [0, 0.45],
-        ),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppColors.paperShadow,
       ),

@@ -27,14 +27,20 @@ flutter:
     - assets/reading.json
 
 # Icône de l'app : générée par `dart run flutter_launcher_icons`.
-# Les fichiers source restent dans hanaso-assets/ (pas dans les assets).
+# Fichiers source dans assets/icone/ (non déclarés dans les assets : pas
+# embarqués dans l'app). Monochrome : Android 13+ / Nothing (icônes à thème) ;
+# sombre et teintée : iPhone.
 flutter_launcher_icons:
   android: true
   ios: true
   remove_alpha_ios: true
-  image_path: "hanaso-assets/icone/icone_1024.png"
-  adaptive_icon_background: "hanaso-assets/icone/android_fond.png"
-  adaptive_icon_foreground: "hanaso-assets/icone/android_premier_plan.png"
+  image_path: "assets/icone/icone_1024.png"
+  adaptive_icon_background: "assets/icone/android_fond.png"
+  adaptive_icon_foreground: "assets/icone/android_premier_plan.png"
+  adaptive_icon_monochrome: "assets/icone/android_monochrome.png"
+  adaptive_icon_foreground_inset: 16
+  image_path_ios_dark_transparent: "assets/icone/ios_sombre.png"
+  image_path_ios_tinted_grayscale: "assets/icone/ios_teinte.png"
 
 # Écran de lancement natif : généré par `dart run flutter_native_splash:create`.
 # Décor seul (sans logo) : le vrai logo apparaît dans l'écran de chargement
